@@ -1,6 +1,6 @@
 # dsh-plugin-git-mosaic
 
-DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.2.0**；`package.json` 保持 `private: true`。
+DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.2.1**；`package.json` 保持 `private: true`。
 
 ![Git Mosaic 双栏工作台](docs/verification-workbench.png)
 
@@ -11,6 +11,8 @@ DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.2.0
 截图来自隔离 DSH profile 与临时测试仓库，不含真实业务源码或差异。
 
 ## 0.2.0 重点
+
+0.2.1 补充按文件名保守排除 recovery/backup codes（含 2FA/MFA/OTP 等同类命名，忽略分隔符与大小写，如 `npm_recovery_codes.txt`、`backup-codes.txt`、`recoveryCodes.txt`）；仅含裸数字的恢复码文件也不会进入模型输入。
 
 - **双栏工作台**：左栏用紧凑卡片同时显示多个仓库，展开后可扫读逐文件复选框、来源与状态；右栏显示当前仓库的文件差异、提交草稿与操作，以及「提交历史」「分支」页签。目标仓库始终在右栏顶部标明。
 - **文件名优先**：文件行先显示文件名，父目录作为次级省略文本，重命名来源不挤占文件名；完整路径和重命名信息保留在行 tooltip 中。
@@ -49,7 +51,7 @@ dsh plugin --profile <profile> add /path/to/dsh-plugin-git-mosaic
 
 - **本体操作是本机 Git**：浏览器只发送 `workspaceId`、不透明 `repoId`、分组、Host 生成的文件 key 和 commit id。Host 校验已注册工作区及 canonical 路径；子进程无 Shell、固定参数、在 `--` 后传字面路径，清除外部 diff/编辑器/继承 Git 环境；每次校验仓库身份并使用固定 `--git-dir` / `--work-tree`。不信任的 `.git` 链接会被拒绝，只有回链和 canonical 路径均核实的 linked worktree 可用。
 - **只有点击生成才发送模型内容**：`generateCommitMessage` 只处理当前仓库显式勾选的文件。逐项收集选中路径与 diff，然后通过 Host 的 `ctx.get('llm')` 与 `ctx.get('agentDefaultModel').currentSelection()` 使用 DSH 默认模型，单次调用且无 tools、tool history、sessionId 或 purpose。**发送给模型的是选中文件的路径与差异，以及目标语言**；不发送未选文件、草稿、工作区路径或绝对路径。插件自身不保存这些内容。模型提供方的数据处理仍受 DSH 与所配置供应商条款约束。
-- **保守跳过**：凭据型路径、疑似凭据/密钥内容、二进制、符号链接、非 UTF-8、空 diff 或非文本内容不发送；单文件或整体超限时整次拒绝且不调用模型。全部跳过时返回无可用改动的安全错误。已暂存项读取 index 快照；未暂存项读取 HEAD 到完整工作树（含暂存+未暂存）的差异，因此不读取未选文件。生成过程不持有 Git 写锁、不暂存、不提交，也不改变 index。
+- **保守跳过**：凭据型路径（含 recovery/backup codes、2FA/MFA/OTP 恢复码/备份码文件名）、疑似凭据/密钥内容、二进制、符号链接、非 UTF-8、空 diff 或非文本内容不发送；单文件或整体超限时整次拒绝且不调用模型。全部跳过时返回无可用改动的安全错误。已暂存项读取 index 快照；未暂存项读取 HEAD 到完整工作树（含暂存+未暂存）的差异，因此不读取未选文件。生成过程不持有 Git 写锁、不暂存、不提交，也不改变 index。
 - **错误脱敏**：模型不可用、超时、取消、工具调用、截断、过长/空输出、输入超限等映射为固定安全错误码与中文/英文提示，不把供应商原始错误、请求或响应泄露到 UI。请求取消会中止信号；不自动重试。
 - **所选提交隔离**：`stageSelected` 是一次针对所选路径的 `git add -A -- ...`，不改动其他 index 条目。`commit` 的临时 index 只复制所选且仍为 stage 0 的真实 index 条目，只移除所选已暂存删除/重命名的 `oldPath`；随后在临时 index 上校验并执行正常提交。真实 index 字节、未选已暂存项、未暂存改动、未跟踪文件及其他仓库保持不变；git hooks 正常执行，hook 拒绝时 HEAD 与真实 index 不变。临时目录在结束时清理。
 - **API 与资源限制**：Host 只注册 `POST /api/gitMosaic`（Connection 认证、buffered、loopback/Origin 围栏）；请求体上限 64 KiB，各动作字段严格白名单，拒绝未知 action 与额外字段。动作集合：`scan`、`stageFile`、`unstageFile`、`stageAll`、`unstageAll`、`stageSelected`、`commit`、`generateCommitMessage`、`diff`、`log`、`branches`、`commitDetail`、`commitDiff`。Git 单次超时读 8 秒、写 30 秒，输出上限状态 2 MiB、diff 384 KiB、未跟踪文本 256 KiB、日志 1 MiB；取消/超时/超限会终止进程组并等待退出后释放 FIFO 容量（最多 4）。
@@ -79,7 +81,7 @@ npm test
 npm run check
 ```
 
-- **自动化**：`npm test` 共 **35 个顶层测试**全部通过。保留原 25 个核心/API/Client/Runner 测试，并新增 9 个选择/生成/LLM 测试与 1 个真实 `apply(ctx)` Host 接线测试：真实临时仓库的所选提交、index 字节不变、未选 staged/worktree/其他仓库不变、hook 失败回滚、unborn、selected 迁移、凭据/超限/取消/错误脱敏、无 session/tool 的单次模型桩请求、默认模型未注册、输出规范化、Host 通过 `ctx.get` 解析模型。`npm run check` 对全部入口与模块做语法检查。
+- **自动化**：`npm test` 共 **36 个顶层测试**全部通过。保留原 25 个核心/API/Client/Runner 测试，并新增选择/生成/LLM 测试与 1 个真实 `apply(ctx)` Host 接线测试：真实临时仓库的所选提交、index 字节不变、未选 staged/worktree/其他仓库不变、hook 失败回滚、unborn、selected 迁移、凭据/超限/取消/错误脱敏、无 session/tool 的单次模型桩请求、默认模型未注册、输出规范化、Host 通过 `ctx.get` 解析模型，以及合成裸数字 recovery/backup codes 文件名被跳过且其路径与内容不进入模型桩输入。`npm run check` 对全部入口与模块做语法检查。
 - **隔离 DSH 真实页面（无头 Chrome）**：官方 `dsh plugin add` 到临时 `web` profile 后用 `--no-open --port 0` 启动。验证双栏布局、文件名优先与 tooltip、工作区下拉仅标题、复选框不打开 diff 且不滚动、组级全选/取消/半选、同路径互斥、窄屏点文件自动滚到右侧差异、无需横向溢出、草稿与生成状态内联显示；点击文件行时右侧显示对应 diff 与来源。
 - **真实 Host + 临时模型桩**：在隔离 profile 中临时插入假 adapter 并把默认模型指到 `mosaic-stub/stub-model`（仅临时目录，不调用真实模型）。真实 `ctx.get('llm')` / `agentDefaultModel` 路径成功完成一次无工具、无 session 的请求；捕获确认请求只有 `maxTokens/messages/model/provider/signal/system`，内容仅包含当前勾选的路径与 diff，不含未选文件、草稿或工作区路径。验证了生成中改草稿会丢弃结果、成功生成可编辑且不改 Git、`local-secret.txt` 被跳过且内容不进入模型、UI「暂存所选」按路径迁移选择、最后通过 UI「提交所选」只提交两个选中文件，其余 staged、unstaged、untracked 与其他仓库保持不变。
 - **原只读检查**：通用脚本对任意非 Git 父目录只做 `scan(fresh: true)` 只读数量统计，不展示或传输真实业务内容；不把真实用户目录写入文档或测试。

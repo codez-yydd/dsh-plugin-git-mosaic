@@ -3,7 +3,7 @@ import { chmod, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { MosaicError } from '../lib/errors.js'
-import { createGitMosaicService } from '../lib/git-service.js'
+import { createGitMosaicService, isCredentialPath } from '../lib/git-service.js'
 import { createRegistry, git, initRepo, makeRoot, write } from './helpers.js'
 
 function ref(entry) {
@@ -356,4 +356,61 @@ test('commit-message generation enforces input limits, excludes unsafe-only sele
   assert.equal(ok.includedCount, 1)
   assert.equal(ok.skippedCount, 2)
   assert.equal(calls, 3)
+})
+
+test('recovery-code filenames with synthetic bare numeric contents are skipped before the model stub sees them', async (t) => {
+  for (const path of [
+    'npm_recovery_codes.txt',
+    'backup-codes.txt',
+    'recoveryCodes.txt',
+    'recovery codes.txt',
+    'backup_codes_backup.json',
+    'npmRecoveryCodes.txt',
+    'backup.keys.txt',
+    '2FA_recovery-codes.txt',
+    'mfa-backup-codes.txt',
+    'otp.recovery.codes.txt',
+    'totp_recovery_keys.txt',
+    'two-factor-backup.txt',
+    'authenticatorBackupCodes.txt',
+  ]) assert.equal(isCredentialPath(path), true, `${path} must be screened as a credential-like filename`)
+  for (const path of ['recovery-plan.md', 'backup-notes.md', 'otp-service.ts', 'src/recovery.ts', 'src/backup-helper.ts']) {
+    assert.equal(isCredentialPath(path), false, `${path} must not be screened by the recovery-code heuristic`)
+  }
+
+  const root = await makeRoot(t)
+  const repo = join(root, 'alpha')
+  await initRepo(repo, { 'safe-note.txt': 'base\n' })
+  await write(join(repo, 'safe-note.txt'), 'base\nSYNTHETIC_SAFE_DIFF_LINE\n')
+  // Synthetic recovery codes: bare number groups with no labels or real credentials.
+  await write(join(repo, 'npm_recovery_codes.txt'), '4839201756\n7291054836\n\n9502648173\n')
+  await write(join(repo, 'backupCodes.txt'), '1029384756\n5647382910\n')
+  const calls = []
+  const service = serviceFor(root, async (request) => {
+    calls.push(request)
+    return { text: 'feat: summarize selected safe change' }
+  })
+  const scan = await service.scan('ws-test', { fresh: true })
+  const view = scan.repositories[0]
+  const repoId = view.id
+  const safe = findEntry(view, 'unstaged', 'safe-note.txt')
+  const recovery = findEntry(view, 'untracked', 'npm_recovery_codes.txt')
+  const backup = findEntry(view, 'untracked', 'backupCodes.txt')
+
+  await assert.rejects(
+    () => service.generateCommitMessage('ws-test', repoId, [ref(recovery), ref(backup)], 'en'),
+    (error) => error.code === 'LLM_NO_USABLE_CHANGES',
+  )
+  assert.equal(calls.length, 0, 'recovery-only selection must not call the model stub')
+
+  const result = await service.generateCommitMessage('ws-test', repoId, [ref(safe), ref(recovery), ref(backup)], 'en')
+  assert.deepEqual(result, { message: 'feat: summarize selected safe change', includedCount: 1, skippedCount: 2 })
+  assert.equal(calls.length, 1)
+  assert.match(calls[0].input, /SYNTHETIC_SAFE_DIFF_LINE/)
+  for (const forbidden of [
+    'npm_recovery_codes.txt', 'backupCodes.txt',
+    '4839201756', '7291054836', '9502648173', '1029384756', '5647382910',
+  ]) {
+    assert.ok(!calls[0].input.includes(forbidden), `model stub input must not contain ${forbidden}`)
+  }
 })
