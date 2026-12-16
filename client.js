@@ -84,6 +84,11 @@ window.__ModuleLoader__.load({
       diffEmpty: '没有可显示的文本差异（文件为空或仅有元数据变化）。',
       diffUnsupported: '此条目不是可安全读取的普通文件，未显示内容。',
       diffUntrackedLabel: '未跟踪文件全文',
+      diffSummaryRename: '已重命名：{from} → {to}',
+      diffSummaryCopy: '已复制：{from} → {to}',
+      diffSummaryMode: '文件模式变更：{from} → {to}',
+      diffSummaryNew: '新文件（无文本行可显示）',
+      diffSummaryDeleted: '已删除文件（无文本行可显示）',
       diffLabel: '差异',
       diffDisplayTruncated: '仅显示前 {count} 行，其余内容未加载到界面。',
       logLoading: '正在读取提交历史…',
@@ -161,9 +166,9 @@ window.__ModuleLoader__.load({
       stageSelected: '暂存所选',
       stagingSelected: '正在暂存所选…',
       commitSelected: '提交所选',
-      commitSelectedHint: '仅提交 {name} 中已勾选的 {count} 个已暂存文件；未勾选的暂存、未暂存与工作树内容保持不变。',
-      commitHintNoSelection: '先在左侧勾选要提交的文件；只会提交明确勾选的已暂存内容，未勾选的暂存文件会保留。',
-      commitHintNeedStage: '所选中有 {count} 个尚未暂存的文件，请先点击「暂存所选」，再提交所选的暂存快照。',
+      commitSelectedHint: '仅提交 {name} 中已选的 {count} 个文件',
+      commitHintNoSelection: '先勾选要提交的文件',
+      commitHintNeedStage: '先暂存所选的 {count} 个文件，再提交',
       toggleGroup: '勾选或取消「{group}」组',
       toggleFile: '勾选 {path}',
       conflictNotSelectable: '冲突文件不可勾选，请先解决并暂存。',
@@ -177,11 +182,16 @@ window.__ModuleLoader__.load({
       sourceUntracked: '未跟踪文件',
       generateCommitMessage: '生成提交信息',
       generatingCommitMessage: '生成中…',
+      generateModelLabel: '默认模型：{provider} / {model}',
+      generateModelUnavailable: '默认模型不可用',
       generatePrivacyNote: '生成会把所选文件的路径和差异发送给 DSH 默认模型。',
       generatePrivacyDetail: '仅当前仓库已勾选文件的路径与 diff 会发送给 DSH 配置的默认模型；未选文件不会读取或发送，不发送草稿、工作区路径或绝对路径；不会自动暂存或提交。凭据型或疑似密钥内容会被保守跳过。',
-      generateHintNoSelection: '先勾选要生成提交信息的文件。',
-      generateHintWorkflow: '存在未完成工作流或冲突，暂不能生成提交信息。',
-      generateHintBusy: '此仓库正在执行写操作，完成后再生成。',
+      generateHintNoSelection: '先勾选要生成提交信息的文件',
+      generateHintWorkflow: '工作流或冲突期间不可生成',
+      generateHintBusy: '仓库正在执行写操作',
+      generateDiagLabel: '诊断',
+      generateDiagHasText: '已收到正文',
+      generateDiagNoText: '未收到正文',
       generateSuccess: '已根据 {count} 个所选文件生成草稿，可继续编辑。',
       generateSkipped: '已生成草稿；另有 {count} 个所选文件因凭据、二进制、空文件或不支持而未发送。',
       generateDiscarded: '选择或草稿已变化，已丢弃这次的生成结果。',
@@ -194,11 +204,15 @@ window.__ModuleLoader__.load({
       'error.SELECTION_CONFLICT': '同一路径不能同时选择两种来源，请只保留一种来源。',
       'error.SELECTION_NOT_ALLOWED': '此文件类型不可选择。',
       'error.STAGE_SELECTED_FIRST': '所选中有未暂存文件，请先点击「暂存所选」，再提交所选的暂存快照。',
-      'error.LLM_UNAVAILABLE': '当前没有可用的 DSH 默认模型，请检查模型配置或手动填写提交信息。',
-      'error.LLM_TIMEOUT': '生成提交信息超时，请重试或手动填写。',
-      'error.LLM_FAILED': '生成提交信息失败，请重试或手动填写。',
-      'error.LLM_BAD_OUTPUT': '模型未返回可用的单行提交信息，请手动填写或重试。',
-      'error.LLM_INPUT_TOO_LARGE': '所选差异过大，未发送给模型；请减少或改选较小文件，或手动填写。',
+      'error.LLM_UNAVAILABLE': '当前没有可用的 DSH 默认模型或模型配置不受支持，请检查模型设置或手动填写。',
+      'error.LLM_TIMEOUT': '生成提交信息超时（请求已取消），请重试或手动填写。',
+      'error.LLM_OUTPUT_TRUNCATED': '模型输出被长度限制截断，未得到完整提交信息。请重试；仍失败请降低推理强度或手动填写。',
+      'error.LLM_RATE_LIMITED': '模型服务正在限流，请稍等片刻后重试或手动填写。',
+      'error.LLM_QUOTA_EXCEEDED': '默认模型账户额度已用尽，请检查模型账户或额度，或手动填写。',
+      'error.LLM_AUTH': '默认模型未登录或认证失败，请在 DSH 模型设置中重新登录或检查配置，或手动填写。',
+      'error.LLM_FAILED': '模型服务返回错误（非超时、限流或截断）；请重试、检查默认模型配置，或手动填写。',
+      'error.LLM_BAD_OUTPUT': '模型未返回可用的单行提交信息（为空、过长或尝试调用工具）；请重试或手动填写。',
+      'error.LLM_INPUT_TOO_LARGE': '所选差异过大或超出模型上下文，未生成提交信息；请减少或改选较小文件，或手动填写。',
       'error.LLM_NO_USABLE_CHANGES': '所选文件无法安全概括（凭据、二进制、空文件或不支持的类型），未发送给模型。',
       'error.LLM_WORKFLOW_LOCKED': '存在未完成工作流或冲突，暂不能生成提交信息。',
       'error.INVALID_LANGUAGE': '当前界面语言不受支持，已取消生成。',
@@ -278,6 +292,11 @@ window.__ModuleLoader__.load({
       diffEmpty: 'No text diff to show (the file is empty or only metadata changed).',
       diffUnsupported: 'This entry is not a regular file that can be read safely; no content is shown.',
       diffUntrackedLabel: 'Full untracked file content',
+      diffSummaryRename: 'Renamed: {from} → {to}',
+      diffSummaryCopy: 'Copied: {from} → {to}',
+      diffSummaryMode: 'File mode changed: {from} → {to}',
+      diffSummaryNew: 'New file (no text lines to display)',
+      diffSummaryDeleted: 'Deleted file (no text lines to display)',
       diffLabel: 'Diff',
       diffDisplayTruncated: 'Only the first {count} lines are rendered; the rest is not loaded into the view.',
       logLoading: 'Reading commit history…',
@@ -355,9 +374,9 @@ window.__ModuleLoader__.load({
       stageSelected: 'Stage selected',
       stagingSelected: 'Staging selected…',
       commitSelected: 'Commit selected',
-      commitSelectedHint: 'Commits only the {count} selected staged files in {name}; unselected staged entries, unstaged edits and working-tree content stay untouched.',
-      commitHintNoSelection: 'Select files on the left first. Only explicitly selected staged snapshots are committed; unselected staged files are preserved.',
-      commitHintNeedStage: '{count} selected files are not staged yet. Click Stage selected first, then commit the selected staged snapshots.',
+      commitSelectedHint: 'Commits only the {count} selected files in {name}',
+      commitHintNoSelection: 'Select files to commit first',
+      commitHintNeedStage: 'Stage the {count} selected files first, then commit',
       toggleGroup: 'Select or deselect all files in {group}',
       toggleFile: 'Select {path}',
       conflictNotSelectable: 'Conflicted files cannot be selected. Resolve and stage them first.',
@@ -371,11 +390,16 @@ window.__ModuleLoader__.load({
       sourceUntracked: 'Untracked file',
       generateCommitMessage: 'Generate message',
       generatingCommitMessage: 'Generating…',
+      generateModelLabel: 'Default model: {provider} / {model}',
+      generateModelUnavailable: 'Default model unavailable',
       generatePrivacyNote: 'Generating sends the selected files’ paths and diffs to your DSH default model.',
       generatePrivacyDetail: 'Only the paths and diffs of checked files in this repository are sent to your configured DSH default model; unchecked files are never read or sent, drafts and workspace or absolute paths are not sent, and nothing is staged or committed automatically. Credential-like files or content that looks like a secret are conservatively skipped.',
-      generateHintNoSelection: 'Select files before generating a commit message.',
-      generateHintWorkflow: 'Resolve conflicts or finish the in-progress workflow before generating a message.',
-      generateHintBusy: 'A write operation is running for this repository; generate again after it finishes.',
+      generateHintNoSelection: 'Select files before generating a message',
+      generateHintWorkflow: 'Unavailable during a workflow or conflicts',
+      generateHintBusy: 'A write operation is running for this repository',
+      generateDiagLabel: 'Diagnostic',
+      generateDiagHasText: 'text received',
+      generateDiagNoText: 'no text received',
       generateSuccess: 'Generated a draft from {count} selected files. You can edit it freely.',
       generateSkipped: 'Draft generated; {count} selected files were skipped because they are credential-like, binary, empty or unsupported, and were not sent.',
       generateDiscarded: 'Selection or draft changed, so the generated result was discarded.',
@@ -388,22 +412,27 @@ window.__ModuleLoader__.load({
       'error.SELECTION_CONFLICT': 'The same path cannot be selected from two sources. Keep only one source.',
       'error.SELECTION_NOT_ALLOWED': 'This kind of file cannot be selected.',
       'error.STAGE_SELECTED_FIRST': 'Some selected files are not staged yet. Click Stage selected first, then commit the selected staged snapshots.',
-      'error.LLM_UNAVAILABLE': 'No available DSH default model is configured. Check the model settings or write the commit message manually.',
-      'error.LLM_TIMEOUT': 'Generating the commit message timed out. Retry or write it manually.',
-      'error.LLM_FAILED': 'Could not generate a commit message. Retry or write it manually.',
-      'error.LLM_BAD_OUTPUT': 'The model did not return a usable single-line message. Write one manually or retry.',
-      'error.LLM_INPUT_TOO_LARGE': 'The selected diffs are too large and were not sent. Select fewer or smaller files, or write the message manually.',
+      'error.LLM_UNAVAILABLE': 'No usable DSH default model is configured or the route is unsupported. Check the model settings or write the message manually.',
+      'error.LLM_TIMEOUT': 'Generating the commit message timed out and the request was cancelled. Retry or write it manually.',
+      'error.LLM_OUTPUT_TRUNCATED': 'The model output was cut off by its length limit before a complete message appeared. Retry; if it persists, lower reasoning effort or write the message manually.',
+      'error.LLM_RATE_LIMITED': 'The configured model provider is rate limiting requests. Wait a moment and retry, or write the message manually.',
+      'error.LLM_QUOTA_EXCEEDED': 'The configured model account has no remaining quota. Check the model account or write the message manually.',
+      'error.LLM_AUTH': 'The configured default model rejected authentication or needs sign-in. Check DSH model settings and retry, or write the message manually.',
+      'error.LLM_FAILED': 'The model provider returned an error (not a timeout, rate limit, or truncation). Retry, check the default model settings, or write the message manually.',
+      'error.LLM_BAD_OUTPUT': 'The model did not return a usable single-line message (empty, too long, or attempted a tool call). Retry or write it manually.',
+      'error.LLM_INPUT_TOO_LARGE': 'The selected diffs are too large or exceed the model context. Select fewer or smaller files, or write the message manually.',
       'error.LLM_NO_USABLE_CHANGES': 'The selected files cannot be safely summarized (credential-like, binary, empty or unsupported) and were not sent to the model.',
       'error.LLM_WORKFLOW_LOCKED': 'Finish the in-progress workflow or resolve conflicts before generating a message.',
       'error.INVALID_LANGUAGE': 'The current UI language is not supported, so generation was cancelled.',
     }
 
     class UiError extends Error {
-      constructor(code, message, status = 0) {
+      constructor(code, message, status = 0, details = undefined) {
         super(message || code)
         this.name = 'UiError'
         this.code = code
         this.status = status
+        this.details = details
       }
     }
 
@@ -433,6 +462,7 @@ window.__ModuleLoader__.load({
           (detail && detail.code) || 'HTTP_' + response.status,
           detail && detail.message,
           response.status,
+          detail && detail.details,
         )
       }
       return payload.data
@@ -447,6 +477,23 @@ window.__ModuleLoader__.load({
         if (translated !== key) return translated
       }
       return message || t('errorFallback')
+    }
+
+    function diagnosticText(t, diagnostic) {
+      if (!diagnostic || typeof diagnostic !== 'object') return null
+      const fields = []
+      if (diagnostic.provider || diagnostic.model) {
+        fields.push(String(diagnostic.provider || '?').slice(0, 80) + ' / ' + String(diagnostic.model || '?').slice(0, 80))
+      }
+      if (typeof diagnostic.category === 'string') fields.push('category=' + diagnostic.category.slice(0, 48))
+      if (typeof diagnostic.finishKind === 'string') fields.push('finish=' + diagnostic.finishKind.slice(0, 32))
+      if (typeof diagnostic.failureCode === 'string') fields.push('code=' + diagnostic.failureCode.slice(0, 64))
+      if (Number.isInteger(diagnostic.httpStatus)) fields.push('HTTP ' + diagnostic.httpStatus)
+      fields.push(t(diagnostic.hasText ? 'generateDiagHasText' : 'generateDiagNoText'))
+      if (Number.isFinite(diagnostic.elapsedMs)) fields.push((Math.max(0, diagnostic.elapsedMs) / 1000).toFixed(1) + 's')
+      if (typeof diagnostic.reasoningEffort === 'string') fields.push('reasoning=' + diagnostic.reasoningEffort.slice(0, 32))
+      if (Number.isInteger(diagnostic.maxTokens)) fields.push('maxTokens=' + diagnostic.maxTokens)
+      return t('generateDiagLabel') + ': ' + fields.join(' · ')
     }
 
     function omitKey(object, key) {
@@ -603,28 +650,77 @@ window.__ModuleLoader__.load({
 
     // ---- Diff rendering ------------------------------------------------------
 
-    function buildPatchRows(patch) {
+    function parsePatch(patch) {
       const rawLines = String(patch || '').split('\n')
       if (rawLines.at(-1) === '') rawLines.pop()
       const rows = []
+      const meta = {
+        isNew: false, isDeleted: false, oldMode: null, newMode: null,
+        renameFrom: null, renameTo: null, copyFrom: null, copyTo: null,
+      }
       let oldLine = 0
       let newLine = 0
+      let inHunk = false
+      let combinedColumns = 0
+      let hunks = 0
       for (let index = 0; index < rawLines.length; index++) {
         const line = rawLines[index]
-        if (line.startsWith('@@')) {
-          const newStart = /\+(\d+)(?:,\d+)?/.exec(line)
-          if (newStart) newLine = Number(newStart[1]) - 1
-          if (!line.startsWith('@@@')) {
-            const oldStart = /^-(\d+)(?:,\d+)?/.exec(line)
-            if (oldStart) oldLine = Number(oldStart[1]) - 1
-          }
+        const combinedHunk = /^(@{3,}) /.exec(line)
+        if (combinedHunk) {
+          // Combined diff (for example an unmerged file) has one prefix
+          // column per parent. There is no single old line number to show.
+          combinedColumns = combinedHunk[1].length - 1
+          inHunk = true
+          hunks += 1
           rows.push({ kind: 'hunk', old: '', next: '', sign: '', text: line })
           continue
         }
-        if (line.startsWith('diff --git ') || line.startsWith('index ') || line.startsWith('--- ') || line.startsWith('+++ ')
-          || line.startsWith('new file ') || line.startsWith('deleted file ') || line.startsWith('old mode ') || line.startsWith('new mode ')
-          || line.startsWith('similarity index ') || line.startsWith('dissimilarity index ') || line.startsWith('rename from ')
-          || line.startsWith('rename to ') || line.startsWith('copy from ') || line.startsWith('copy to ') || line.startsWith('Binary files ')) {
+        const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line)
+        if (hunk) {
+          combinedColumns = 0
+          oldLine = Number(hunk[1]) - 1
+          newLine = Number(hunk[2]) - 1
+          inHunk = true
+          hunks += 1
+          rows.push({ kind: 'hunk', old: '', next: '', sign: '', text: line })
+          continue
+        }
+        if (combinedColumns > 0) {
+          if (line.startsWith('diff --git ') || line.startsWith('diff --cc ')) {
+            inHunk = false
+            combinedColumns = 0
+            continue
+          }
+          if (line === '') continue
+          const prefix = line.slice(0, combinedColumns)
+          if (prefix.length === combinedColumns && /^[ +\-]+$/.test(prefix)) {
+            const kind = prefix.includes('+') ? (prefix.includes('-') ? 'combined' : 'add')
+              : prefix.includes('-') ? 'del' : 'ctx'
+            rows.push({ kind, old: '', next: '', sign: prefix, text: line.slice(combinedColumns) })
+          } else {
+            rows.push({ kind: 'meta', old: '', next: '', sign: '', text: line })
+          }
+          continue
+        }
+        if (!inHunk) {
+          if (line.startsWith('new file mode ')) meta.isNew = true
+          else if (line.startsWith('deleted file mode ')) meta.isDeleted = true
+          else if (line.startsWith('old mode ')) meta.oldMode = line.slice('old mode '.length)
+          else if (line.startsWith('new mode ')) meta.newMode = line.slice('new mode '.length)
+          else if (line.startsWith('rename from ')) meta.renameFrom = line.slice('rename from '.length)
+          else if (line.startsWith('rename to ')) meta.renameTo = line.slice('rename to '.length)
+          else if (line.startsWith('copy from ')) meta.copyFrom = line.slice('copy from '.length)
+          else if (line.startsWith('copy to ')) meta.copyTo = line.slice('copy to '.length)
+          // Git's raw file headers are hidden by default; summaries below
+          // preserve the meaning of combinations that contain no hunk.
+          if (line.startsWith('diff --git ') || line.startsWith('diff --cc ') || line.startsWith('index ') || line.startsWith('--- ') || line.startsWith('+++ ')
+            || line.startsWith('new file mode ') || line.startsWith('deleted file mode ')
+            || line.startsWith('old mode ') || line.startsWith('new mode ')
+            || line.startsWith('similarity index ') || line.startsWith('dissimilarity index ')
+            || line.startsWith('rename from ') || line.startsWith('rename to ')
+            || line.startsWith('copy from ') || line.startsWith('copy to ')
+            || line.startsWith('Binary files ') || line.startsWith('GIT binary patch')
+            || line === '') continue
           rows.push({ kind: 'meta', old: '', next: '', sign: '', text: line })
           continue
         }
@@ -644,15 +740,44 @@ window.__ModuleLoader__.load({
           rows.push({ kind: 'ctx', old: String(oldLine), next: String(newLine), sign: ' ', text: line.slice(1) })
           continue
         }
+        if (line.startsWith('\\')) {
+          rows.push({ kind: 'note', old: '', next: '', sign: '', text: line.slice(1).trim() })
+          continue
+        }
+        if (line.startsWith('diff --git ')) {
+          inHunk = false
+          continue
+        }
         rows.push({ kind: 'meta', old: '', next: '', sign: '', text: line })
       }
-      return rows
+      const notes = []
+      if (hunks === 0) {
+        if (meta.renameTo !== null) {
+          notes.push({ key: 'diffSummaryRename', params: { from: meta.renameFrom || '?', to: meta.renameTo } })
+        } else if (meta.copyTo !== null) {
+          notes.push({ key: 'diffSummaryCopy', params: { from: meta.copyFrom || '?', to: meta.copyTo } })
+        }
+        if (meta.oldMode && meta.newMode && meta.oldMode !== meta.newMode) {
+          notes.push({ key: 'diffSummaryMode', params: { from: meta.oldMode, to: meta.newMode } })
+        }
+        if (meta.isNew) notes.push({ key: 'diffSummaryNew' })
+        if (meta.isDeleted) notes.push({ key: 'diffSummaryDeleted' })
+      }
+      return { rows, notes }
     }
 
-    function DiffRows({ rows, t, totalCount }) {
+    function buildPatchRows(patch) {
+      return parsePatch(patch).rows
+    }
+
+    function DiffRows({ rows, notes = [], t, totalCount }) {
       const visible = rows.slice(0, MAX_RENDER_LINES)
-      return h(React.Fragment, null,
-        h('div', { className: 'gm-diff-scroll', tabIndex: 0, role: 'region', 'aria-label': t('diffLabel') },
+      const notesEl = notes.length > 0
+        ? h('div', { className: 'gm-diff-notes' },
+          notes.map((note, index) => h('p', { key: index, className: 'gm-diff-note-line' }, t(note.key, note.params || {}))))
+        : null
+      const rowsEl = rows.length > 0
+        ? h('div', { className: 'gm-diff-scroll', tabIndex: 0, role: 'region', 'aria-label': t('diffLabel') },
           h('div', { className: 'gm-diff' },
             visible.map((row, index) => h('div', { key: index, className: 'gm-diff-row gm-diff-' + row.kind },
               h('span', { className: 'gm-diff-ln gm-diff-old' }, row.old),
@@ -661,7 +786,11 @@ window.__ModuleLoader__.load({
               h('span', { className: 'gm-diff-code' }, row.text || ' '),
             )),
           ),
-        ),
+        )
+        : null
+      return h(React.Fragment, null,
+        notesEl,
+        rowsEl,
         rows.length > MAX_RENDER_LINES || totalCount > MAX_RENDER_LINES
           ? h('p', { className: 'gm-diff-note' }, t('diffDisplayTruncated', { count: MAX_RENDER_LINES }))
           : null,
@@ -693,9 +822,13 @@ window.__ModuleLoader__.load({
       const data = state.data
       if (!data) return null
       if (data.kind === 'text') {
-        const rows = buildPatchRows(data.patch)
-        if (rows.length === 0) return h('div', { className: 'gm-diff-panel gm-diff-state' }, t('diffEmpty'))
-        return h('div', { className: 'gm-diff-panel' }, h(DiffRows, { rows, t, totalCount: rows.length }))
+        const parsed = parsePatch(data.patch)
+        if (parsed.rows.length === 0 && parsed.notes.length === 0) {
+          return h('div', { className: 'gm-diff-panel gm-diff-state' }, t('diffEmpty'))
+        }
+        return h('div', { className: 'gm-diff-panel' }, h(DiffRows, {
+          rows: parsed.rows, notes: parsed.notes, t, totalCount: parsed.rows.length,
+        }))
       }
       if (data.kind === 'untracked-text') {
         const lines = String(data.content).split('\n')
@@ -968,7 +1101,7 @@ window.__ModuleLoader__.load({
     function CommitComposer(props) {
       const {
         repo, status, t, busy, busyAction, draft, selected, generation,
-        onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+        generationMeta, onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
       } = props
       const selectedEntries = selected
         .map((ref) => status.entries.find((entry) => entry.kind === ref.group && entry.key === ref.key))
@@ -995,11 +1128,20 @@ window.__ModuleLoader__.load({
 
       let generationHint = null
       let generationErrorText = null
+      let generationDiagnosticText = null
       if (generationError) generationErrorText = errorText(t, generationError)
       else if (generationInfo) generationHint = t(generationInfo.key, generationInfo.params || {})
       else if (workflowLocked || conflicts) generationHint = t('generateHintWorkflow')
       else if (selectedCount === 0) generationHint = t('generateHintNoSelection')
       else if (busy) generationHint = t('generateHintBusy')
+      if (generationError && generationError.details && generationError.details.diagnostic) {
+        generationDiagnosticText = diagnosticText(t, generationError.details.diagnostic)
+      }
+      const modelLabel = generationMeta
+        ? generationMeta.available && generationMeta.provider && generationMeta.model
+          ? t('generateModelLabel', { provider: generationMeta.provider, model: generationMeta.model })
+          : t('generateModelUnavailable')
+        : null
 
       const textareaId = 'gm-commit-' + repo.id
       const noteId = 'gm-generate-note-' + repo.id
@@ -1009,16 +1151,24 @@ window.__ModuleLoader__.load({
             h('label', { className: 'gm-commit-label', htmlFor: textareaId }, t('commitLabel')),
             h('span', { className: 'gm-selected-pill' }, t('selectedCount', { count: selectedCount })),
           ),
-          h('button', {
-            type: 'button',
-            className: 'gm-btn gm-btn-sm gm-generate-btn',
-            disabled: generateBlocked,
-            onClick: onGenerate,
-            'aria-describedby': noteId,
-            title: generateBlocked ? (generationHint || t('generateHintNoSelection')) : t('generatePrivacyDetail'),
-          },
-          generating ? h('span', { className: 'gm-loading-dot', 'aria-hidden': 'true' }) : null,
-          generating ? t('generatingCommitMessage') : t('generateCommitMessage'),
+          h('div', { className: 'gm-generate-cluster' },
+            modelLabel
+              ? h('span', {
+                className: 'gm-generate-model' + (generationMeta && generationMeta.available ? '' : ' gm-generate-model-off'),
+                title: modelLabel,
+              }, modelLabel)
+              : null,
+            h('button', {
+              type: 'button',
+              className: 'gm-btn gm-btn-sm gm-generate-btn',
+              disabled: generateBlocked,
+              onClick: onGenerate,
+              'aria-describedby': noteId,
+              title: generateBlocked ? (generationHint || t('generateHintNoSelection')) : t('generatePrivacyDetail'),
+            },
+            generating ? h('span', { className: 'gm-loading-dot', 'aria-hidden': 'true' }) : null,
+            generating ? t('generatingCommitMessage') : t('generateCommitMessage'),
+            ),
           ),
         ),
         h('p', { id: noteId, className: 'gm-generate-note', title: t('generatePrivacyDetail') }, t('generatePrivacyNote')),
@@ -1033,7 +1183,12 @@ window.__ModuleLoader__.load({
           onChange: (event) => onDraftChange(event.target.value),
         }),
         generationErrorText
-          ? h('p', { className: 'gm-generate-status gm-generate-error', role: 'alert' }, generationErrorText)
+          ? h('div', { className: 'gm-generate-feedback gm-generate-error', role: 'alert' },
+            h('p', { className: 'gm-generate-status' }, generationErrorText),
+            generationDiagnosticText
+              ? h('p', { className: 'gm-generate-diagnostic' }, generationDiagnosticText)
+              : null,
+          )
           : generationHint
             ? h('p', { className: 'gm-generate-status', role: 'status' }, generationHint)
             : null,
@@ -1069,7 +1224,7 @@ window.__ModuleLoader__.load({
     function ChangeDetail(props) {
       const {
         repo, status, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
-        onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+        generationMeta, onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
       } = props
       const diffEntry = diffSel
         ? status.entries.find((entry) => entry.kind === diffSel.group && entry.key === diffSel.key)
@@ -1089,12 +1244,12 @@ window.__ModuleLoader__.load({
               h(DiffView, { state: diffStates[diffKey], t }),
             )
             : h('div', { className: 'gm-detail-placeholder' },
-              h('span', { className: 'gm-detail-section-label' }, t('diffLabel')),
               h('p', null, t('selectFileForDiff')),
             ),
         ),
         h(CommitComposer, {
           repo, status, t, busy, busyAction, draft, selected, generation,
+          generationMeta,
           onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
         }),
       )
@@ -1103,7 +1258,7 @@ window.__ModuleLoader__.load({
     function WorkbenchDetail(props) {
       const {
         repo, activeTab, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
-        logState, logSelected, branchState,
+        generationMeta, logState, logSelected, branchState,
         detailRef, actionError,
         onTabChange, onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
         onRefreshLog, onSelectCommit, onSelectCommitFile, onRefreshBranches, onRetryRepo,
@@ -1127,6 +1282,7 @@ window.__ModuleLoader__.load({
         } else {
           body = h(ChangeDetail, {
             repo, status, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
+            generationMeta,
             onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
           })
         }
@@ -1134,7 +1290,6 @@ window.__ModuleLoader__.load({
       return h('section', { ref: detailRef, className: 'gm-detail-pane', 'data-active-repo': repo.name, 'aria-label': t('detailsPaneLabel') },
         h('div', { className: 'gm-detail-head' },
           h('div', { className: 'gm-detail-title' },
-            h('span', { className: 'gm-detail-eyebrow' }, t('targetRepo')),
             h('span', { className: 'gm-detail-repo-name', title: repo.name }, repo.name),
             status ? h(BranchSummary, { branch: status.branch, t }) : null,
             status && status.inProgress.length > 0
@@ -2075,6 +2230,7 @@ window.__ModuleLoader__.load({
                 diffStates,
                 selected: selectionByRepo[activeRepo.id] || [],
                 generation: generationByRepo[activeRepo.id],
+                generationMeta: currentScan.generation,
                 logState: logByRepo[activeRepo.id],
                 logSelected: logSelected[activeRepo.id],
                 branchState: branchByRepo[activeRepo.id],
@@ -2807,146 +2963,283 @@ window.__ModuleLoader__.load({
   .gm-chevron, .gm-btn { transition: none; }
 }
 
-/* Compact split workbench */
+/* Flat dual-pane workbench */
 .gm-content-workbench {
-  max-width: 1480px;
-  gap: 8px;
-  padding: 0 clamp(12px, 2vw, 24px) 18px;
+  --gm-top-clear: var(--dsh-frame-top-clearance, 0px);
+  max-width: 1460px;
+  gap: 0;
+  padding: 0 clamp(12px, 2.2vw, 26px) 16px;
 }
 .gm-topbar {
   position: sticky;
   top: 0;
-  z-index: 4;
+  z-index: 7;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  padding: calc(10px + var(--dsh-frame-top-clearance, 0px)) 1px 8px;
+  gap: 6px 9px;
+  min-height: 45px;
+  padding: calc(8px + var(--gm-top-clear)) 1px 8px;
   border-bottom: 1px solid var(--dsw-alias-border-l1);
   background: var(--dsw-alias-bg-base);
 }
 .gm-brand { display: flex; align-items: center; gap: 6px; flex: none; }
-.gm-logo-sm { width: 26px; height: 26px; border-radius: 7px; }
-.gm-topbar-title { margin: 0; color: var(--dsw-alias-label-primary); font-size: 14px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+.gm-logo-sm { width: 24px; height: 24px; border-radius: 6px; }
+.gm-topbar-title { margin: 0; color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
 .gm-topbar-controls { display: flex; align-items: center; flex: 1 1 520px; flex-wrap: wrap; gap: 5px 6px; min-width: 0; }
 .gm-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .gm-topbar-select { position: relative; flex: 0 1 210px; min-width: 130px; max-width: 250px; }
-.gm-topbar-select-input { width: 100%; height: 30px; padding-top: 0; padding-bottom: 0; font-size: 12px; }
-.gm-topbar-filter { flex: 1 1 170px; max-width: 310px; min-width: 130px; }
-.gm-topbar-filter .gm-filter-input { height: 30px; font-size: 12px; }
-.gm-topbar .gm-btn-refresh { flex: none; height: 30px; }
-.gm-topbar-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: auto; min-width: 0; }
-.gm-topbar-nav .gm-btn { height: 26px; padding: 0 7px; font-size: 10.5px; }
-.gm-topbar .gm-summary { margin: 0 3px 0 0; font-size: 10.5px; line-height: 1.4; white-space: nowrap; }
+.gm-topbar-select-input { width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 11.5px; }
+.gm-topbar-filter { flex: 1 1 170px; max-width: 320px; min-width: 130px; }
+.gm-topbar-filter .gm-filter-input { height: 28px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 11.5px; }
+.gm-topbar .gm-btn-refresh { flex: none; height: 28px; padding: 0 9px; border-radius: 6px; font-size: 11px; }
+.gm-topbar-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-left: auto; min-width: 0; }
+.gm-topbar-nav .gm-btn { height: 26px; padding: 0 6px; border-color: transparent; border-radius: 5px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10.5px; }
+.gm-topbar-nav .gm-btn:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.gm-topbar .gm-summary { margin: 0 3px 0 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.4; white-space: nowrap; opacity: 0.85; }
 
-.gm-workbench { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.gm-pane-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.gm-nav-list { gap: 5px; }
-.gm-nav-repo { border-radius: 8px; }
-.gm-nav-active { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 48%, var(--dsw-alias-border-l2)); box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
-.gm-nav-head { min-height: 32px; padding: 5px 7px; gap: 3px 5px; flex-wrap: wrap; }
-.gm-nav-repo .gm-repo-head:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-alias-bg-layer-1)); }
-.gm-nav-repo.gm-repo-expanded .gm-repo-head { background: color-mix(in srgb, var(--dsw-alias-label-primary) 2.5%, var(--dsw-alias-bg-layer-1)); }
-.gm-nav-head .gm-repo-name { flex: 0 1 auto; max-width: 100%; font-size: 12.5px; line-height: 1.35; }
-.gm-nav-head .gm-branch { gap: 3px; padding: 1px 5px; font-size: 10px; line-height: 1.35; }
-.gm-nav-head .gm-branch-name { max-width: 128px; }
-.gm-nav-meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; margin-left: auto; min-width: 0; }
-.gm-nav-total, .gm-nav-clean { color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.45; white-space: nowrap; }
-.gm-nav-chip { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.55; white-space: nowrap; }
-.gm-nav-chip-conflict { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 9%, var(--dsw-alias-bg-layer-2)); }
-.gm-nav-chip-selected { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, var(--dsw-alias-bg-layer-2)); }
-.gm-nav-chip svg { flex: none; }
-.gm-nav-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 2px 6px 7px; }
-.gm-nav-body .gm-repo-error { margin: 3px 0 4px; padding: 6px 7px; font-size: 11px; }
-.gm-nav-body .gm-empty-inline { padding: 5px 2px 3px; font-size: 11px; }
-.gm-nav-body .gm-file-group { margin: 3px 0 1px; }
-.gm-nav-body .gm-group-head { gap: 4px; padding: 3px 2px 2px; font-size: 10.5px; line-height: 1.4; }
+.gm-workbench { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.gm-pane-left { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.gm-nav-list { gap: 0; }
+.gm-nav-repo, .gm-repo-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.gm-nav-repo { border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.gm-nav-repo:last-child { border-bottom-color: transparent; }
+.gm-nav-repo.gm-repo-expanded { border-color: var(--dsw-alias-border-l1); }
+.gm-nav-repo .gm-repo-head, .gm-nav-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 4px 4px 2px;
+  gap: 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gm-nav-repo .gm-repo-head:hover, .gm-nav-repo.gm-repo-expanded .gm-repo-head { background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); }
+.gm-nav-active .gm-nav-head { box-shadow: none; }
+.gm-nav-active .gm-nav-head::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--dsw-alias-brand-primary);
+}
+.gm-nav-chevron-hit { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 16px; height: 22px; }
+.gm-nav-head .gm-chevron { width: 13px; height: 13px; opacity: 0.7; }
+.gm-nav-head .gm-repo-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-primary); font-size: 12px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-head .gm-branch { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; gap: 3px; padding: 0; border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; }
+.gm-nav-head .gm-branch svg { width: 11px; height: 11px; opacity: 0.7; }
+.gm-nav-head .gm-branch-name { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-head .gm-branch-upstream { display: none; }
+.gm-nav-head .gm-chip { padding: 0 5px; border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10px; }
+.gm-nav-meta { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px; margin-left: auto; min-width: 0; overflow: hidden; }
+.gm-nav-total, .gm-nav-clean { min-width: 0; overflow: hidden; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-chip { display: inline-flex; align-items: center; flex: none; gap: 3px; padding: 0 4px; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.55; white-space: nowrap; }
+.gm-nav-chip-conflict { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent); }
+.gm-nav-chip-selected { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent); }
+.gm-nav-chip svg { width: 11px; height: 11px; flex: none; }
+
+.gm-nav-body { display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 0 4px 7px 2px; }
+.gm-nav-body .gm-repo-error { margin: 3px 0 5px; padding: 6px 7px; border-radius: 6px; font-size: 11px; }
+.gm-nav-body .gm-empty-inline { padding: 5px 6px 3px; font-size: 11px; }
+.gm-nav-body .gm-file-group { margin: 0 0 4px; }
+.gm-nav-body .gm-file-group:last-child { margin-bottom: 0; }
+.gm-nav-body .gm-group-head { display: flex; align-items: center; gap: 5px; padding: 5px 4px 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; font-weight: 500; line-height: 1.4; }
 .gm-nav-body .gm-group-title { min-width: 0; overflow-wrap: anywhere; }
-.gm-nav-body .gm-group-count { margin-left: auto; padding: 0 4px; font-size: 9.5px; line-height: 1.45; }
-.gm-nav-body .gm-group-dot { width: 6px; height: 6px; }
+.gm-nav-body .gm-group-count { margin-left: auto; padding: 0 2px; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; font-weight: 400; line-height: 1.45; opacity: 0.78; }
+.gm-nav-body .gm-group-dot { width: 5px; height: 5px; opacity: 0.75; }
 .gm-check { width: 13px; height: 13px; margin: 0; flex: none; accent-color: var(--dsw-alias-brand-primary); cursor: pointer; vertical-align: middle; }
-.gm-check:disabled { cursor: not-allowed; opacity: 0.5; }
+.gm-check:disabled { cursor: not-allowed; opacity: 0.45; }
 .gm-check:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-.gm-nav-file { gap: 3px; padding: 0; border-radius: 5px; }
-.gm-nav-file .gm-file-main { flex: 1 1 auto; gap: 4px; min-height: 24px; padding: 3px 4px; border-radius: 5px; }
-.gm-nav-file .gm-file-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11px; font-weight: 500; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
-.gm-nav-file .gm-file-dir { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--dsw-alias-label-secondary); font-family: var(--gm-mono); font-size: 9.5px; line-height: 1.45; opacity: 0.75; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin: 0 0 0 9px;
+  padding: 0 2px 0 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+.gm-file-wrap { border-bottom: 0; }
+.gm-nav-file:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); }
+.gm-nav-file.gm-file-checked { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, transparent); box-shadow: none; }
+.gm-nav-file.gm-file-selected { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent); box-shadow: none; }
+.gm-nav-file.gm-file-selected::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--dsw-alias-brand-primary);
+}
+.gm-nav-file .gm-file-main { display: flex; align-items: center; flex: 1 1 auto; gap: 5px; min-width: 0; min-height: 26px; padding: 2px 2px; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; text-align: left; cursor: pointer; }
+.gm-nav-file .gm-file-main:hover { background: transparent; }
+.gm-nav-file .gm-file-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11.5px; font-weight: 400; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-file .gm-file-dir { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--dsw-alias-label-secondary); font-family: var(--gm-mono); font-size: 10px; line-height: 1.45; opacity: 0.58; text-overflow: ellipsis; white-space: nowrap; }
 .gm-nav-file .gm-file-old { display: none; }
-.gm-nav-file .gm-status { padding: 0 4px; font-size: 9.5px; line-height: 1.5; }
-.gm-nav-file .gm-file-action { height: 22px; padding: 0 6px; font-size: 10px; }
-.gm-nav-file.gm-file-checked .gm-file-name { color: var(--dsw-alias-brand-primary); }
-.gm-file-checked { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--dsw-alias-brand-primary) 60%, transparent); }
+.gm-nav-file .gm-status { flex: none; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 9px; line-height: 1.4; letter-spacing: 0.01em; opacity: 0.88; }
+.gm-nav-file .gm-file-action { flex: none; height: 22px; padding: 0 5px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; opacity: 0.72; }
+.gm-nav-file .gm-file-action:hover { border-color: var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); opacity: 1; }
+.gm-nav-file.gm-file-checked .gm-file-name { color: var(--dsw-alias-label-primary); }
 
 .gm-detail-pane {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
   min-width: 0;
-  padding: 8px 10px 10px;
-  border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: 9px;
-  background: var(--dsw-alias-bg-layer-1);
+  padding: 0 0 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
-.gm-detail-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; padding-bottom: 3px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
-.gm-detail-title { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; min-width: 0; }
-.gm-detail-eyebrow { color: var(--dsw-alias-label-secondary); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.4; }
-.gm-detail-repo-name { min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13.5px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.gm-detail-tabs { margin: 0; padding: 0 2px; border-bottom: 0; overflow: visible; }
-.gm-detail-tabs .gm-tab { padding: 5px 7px 4px; font-size: 11.5px; }
-.gm-detail-tabs .gm-tab-count { padding: 0 4px; font-size: 9.5px; }
-.gm-detail-body { display: flex; flex-direction: column; min-width: 0; padding-top: 2px; }
-.gm-detail-error { margin: 2px 0; }
-.gm-change-detail { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.gm-diff-area { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 112px; }
-.gm-diff-current-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; padding: 1px; }
-.gm-detail-section-label { color: var(--dsw-alias-label-secondary); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.45; }
-.gm-diff-current-path { min-width: 0; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
-.gm-source-chip { margin-left: auto; padding: 0 6px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.55; white-space: nowrap; }
-.gm-detail-placeholder { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; min-height: 108px; padding: 12px; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 8px; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.55; }
+.gm-detail-head {
+  position: sticky;
+  top: calc(45px + var(--gm-top-clear));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 2px 0;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-base);
+}
+.gm-detail-title { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; }
+.gm-detail-eyebrow { color: var(--dsw-alias-label-secondary); font-size: 9px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.4; opacity: 0.8; }
+.gm-detail-repo-name { min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.gm-detail-head .gm-branch { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.4; }
+.gm-detail-head .gm-branch svg { width: 11px; height: 11px; opacity: 0.7; }
+.gm-detail-head .gm-branch-upstream { color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; opacity: 0.78; }
+.gm-detail-tabs { display: flex; align-items: center; gap: 12px; margin: 0 0 -1px auto; padding: 0; border: 0; overflow: visible; }
+.gm-detail-tabs .gm-tab { display: inline-flex; align-items: center; gap: 4px; flex: none; margin: 0; padding: 6px 0 5px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11.5px; line-height: 1.4; cursor: pointer; white-space: nowrap; }
+.gm-detail-tabs .gm-tab:hover { color: var(--dsw-alias-label-primary); }
+.gm-detail-tabs .gm-tab-active { border-bottom-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-label-primary); font-weight: 500; }
+.gm-detail-tabs .gm-tab-count { padding: 0 3px; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.5; font-weight: 400; opacity: 0.8; }
+.gm-detail-tabs .gm-tab-active .gm-tab-count { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent); color: var(--dsw-alias-brand-primary); opacity: 1; }
+.gm-detail-body { display: flex; flex-direction: column; min-width: 0; padding-top: 6px; }
+.gm-detail-error { margin: 4px 0; }
+.gm-change-detail { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: calc(100vh - 100px - var(--gm-top-clear)); }
+.gm-diff-area { display: flex; flex-direction: column; flex: 1 1 auto; gap: 4px; min-width: 0; min-height: 170px; }
+.gm-diff-current-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; padding: 4px 2px 3px; }
+.gm-detail-section-label { color: var(--dsw-alias-label-secondary); font-size: 9px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.45; opacity: 0.72; }
+.gm-diff-current-path { min-width: 0; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11.5px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.gm-detail-head .gm-file-old { border: 0; padding: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10px; }
+.gm-source-chip { margin-left: auto; padding: 1px 6px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent); color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.5; white-space: nowrap; }
+.gm-detail-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 1 auto; gap: 5px; min-height: 150px; padding: 16px; border: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.55; text-align: center; }
 .gm-detail-placeholder p { margin: 0; }
-.gm-diff-area .gm-diff-panel { overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-base); }
-.gm-diff-area .gm-diff-scroll { max-height: min(44vh, 460px); overflow: auto; outline: none; }
-.gm-diff-area .gm-diff-state, .gm-diff-area .gm-diff-message { border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-base); }
-.gm-composer { gap: 5px; margin-top: 0; padding-top: 7px; }
-.gm-compose-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
-.gm-compose-title { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
-.gm-selected-pill { padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-2)); color: var(--dsw-alias-brand-primary); font-size: 10px; line-height: 1.45; white-space: nowrap; }
-.gm-generate-btn { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 26px; padding: 0 8px; font-size: 10.5px; }
-.gm-generate-note { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.45; opacity: 0.92; overflow-wrap: anywhere; }
-.gm-compose-textarea { min-height: 48px; padding: 6px 8px; font-size: 12px; line-height: 1.45; }
+.gm-diff-area .gm-diff-panel { overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-base); }
+.gm-diff-area .gm-diff-scroll { max-height: min(52vh, 560px); overflow-x: hidden; overflow-y: auto; outline: none; }
+.gm-diff-area .gm-diff-state, .gm-diff-area .gm-diff-message { border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-base); }
+.gm-diff-caption { padding: 6px 10px; border-bottom: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.45; }
+.gm-diff-notes { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5; }
+.gm-diff-note-line { margin: 0; overflow-wrap: anywhere; }
+.gm-diff { display: block; width: 100%; min-width: 0; padding: 5px 0; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11.5px; line-height: 1.6; tab-size: 2; }
+.gm-diff-row { display: grid; grid-template-columns: 38px 38px 20px minmax(0, 1fr); align-items: stretch; min-height: 20px; white-space: normal; }
+.gm-diff-ln { display: block; padding: 0 6px 0 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; font-variant-numeric: tabular-nums; line-height: 1.68; text-align: right; user-select: none; opacity: 0.64; }
+.gm-diff-sign { display: block; padding: 0 4px; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.68; text-align: center; user-select: none; white-space: pre; }
+.gm-diff-code { display: block; min-width: 0; padding-right: 14px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.gm-diff-add { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent); }
+.gm-diff-add .gm-diff-sign { color: var(--dsw-alias-state-success-primary); }
+.gm-diff-del { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 11%, transparent); }
+.gm-diff-del .gm-diff-sign { color: var(--dsw-alias-state-error-primary); }
+.gm-diff-combined { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 7%, transparent); }
+.gm-diff-combined .gm-diff-sign { color: var(--dsw-alias-state-warn-primary); }
+.gm-diff-hunk { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, transparent); }
+.gm-diff-hunk .gm-diff-ln, .gm-diff-hunk .gm-diff-sign, .gm-diff-note .gm-diff-ln, .gm-diff-note .gm-diff-sign { display: none; }
+.gm-diff-hunk .gm-diff-code, .gm-diff-note .gm-diff-code { grid-column: 1 / -1; padding: 2px 10px; color: var(--dsw-alias-label-secondary); font-size: 10.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gm-diff-meta .gm-diff-code { color: var(--dsw-alias-label-secondary); }
+
+.gm-composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 0;
+  padding: 9px 0 4px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-base);
+}
+.gm-compose-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; }
+.gm-compose-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.gm-commit-label { color: var(--dsw-alias-label-primary); font-size: 11px; font-weight: 600; letter-spacing: 0.01em; line-height: 1.4; }
+.gm-selected-pill { padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent); color: var(--dsw-alias-brand-primary); font-size: 10px; line-height: 1.45; white-space: nowrap; }
+.gm-generate-cluster { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 8px; min-width: 0; margin-left: auto; }
+.gm-generate-model { max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; opacity: 0.86; }
+.gm-generate-model-off { color: var(--dsw-alias-state-warn-primary); }
+.gm-generate-btn { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 26px; padding: 0 8px; border-radius: 5px; font-size: 10.5px; }
+.gm-generate-note { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.45; opacity: 0.8; overflow-wrap: anywhere; }
+.gm-compose-textarea { min-height: 52px; max-height: 120px; padding: 7px 9px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 12px; line-height: 1.5; }
 .gm-generate-status { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.gm-generate-feedback { display: flex; flex-direction: column; gap: 2px; }
 .gm-generate-error { color: var(--dsw-alias-state-error-primary); }
-.gm-compose-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 6px; }
+.gm-generate-error .gm-generate-status { color: inherit; }
+.gm-generate-diagnostic { margin: 0; color: var(--dsw-alias-label-secondary); font-family: var(--gm-mono); font-size: 9.5px; line-height: 1.5; overflow-wrap: anywhere; opacity: 0.86; }
+.gm-compose-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; }
 .gm-compose-secondary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.gm-compose-actions .gm-btn { height: 26px; padding: 0 8px; font-size: 10.5px; }
-.gm-commit-hint { flex: 1 1 100%; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.gm-compose-actions .gm-btn { height: 28px; padding: 0 9px; border-radius: 5px; font-size: 10.5px; }
+.gm-compose-actions .gm-commit-btn { padding: 0 14px; }
+.gm-commit-hint { flex: 1 1 100%; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; opacity: 0.78; }
 .gm-detail-pane .gm-log-list { max-height: 440px; }
 .gm-detail-pane .gm-log, .gm-detail-pane .gm-branches-pane { padding-top: 4px; }
 .gm-empty-solo { min-height: 180px; }
 
 @media (min-width: 1040px) {
-  .gm-workbench { display: grid; grid-template-columns: minmax(280px, 330px) minmax(0, 1fr); align-items: start; gap: 10px; }
-  .gm-pane-left { position: sticky; top: 50px; max-height: calc(100vh - 72px); overflow: auto; padding: 1px 3px 5px 1px; scrollbar-gutter: stable; }
-  .gm-detail-pane { min-height: 360px; }
+  .gm-workbench { display: grid; grid-template-columns: minmax(270px, 315px) minmax(0, 1fr); align-items: start; gap: 0; }
+  .gm-pane-left { position: sticky; top: calc(45px + var(--gm-top-clear)); max-height: calc(100vh - 57px - var(--gm-top-clear)); overflow: auto; padding: 7px 12px 16px 0; border-right: 1px solid var(--dsw-alias-border-l1); scrollbar-gutter: stable; }
+  .gm-detail-pane { min-height: calc(100vh - 60px - var(--gm-top-clear)); }
+}
+@media (max-width: 1039px) {
+  .gm-topbar { position: static; }
+  .gm-pane-left { position: static; max-height: none; overflow: visible; padding: 4px 0 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+  .gm-detail-pane { padding: 10px 0 0; min-height: 0; }
+  .gm-detail-head { top: 0; }
+  .gm-change-detail { min-height: 0; }
+  .gm-diff-area .gm-diff-scroll { max-height: 420px; }
 }
 @media (max-width: 720px) {
   .gm-content-workbench { padding-inline: 12px; }
-  .gm-topbar { position: static; padding-top: calc(12px + var(--dsh-frame-top-clearance, 0px)); }
+  .gm-topbar { padding-top: calc(10px + var(--dsh-frame-top-clearance, 0px)); }
   .gm-topbar-controls { flex-basis: 100%; }
   .gm-topbar-select { flex: 1 1 100%; max-width: none; }
   .gm-topbar-filter { flex: 1 1 150px; max-width: none; }
   .gm-topbar-nav { width: 100%; margin-left: 0; justify-content: flex-start; }
   .gm-topbar .gm-summary { flex-basis: 100%; margin: 0; }
-  .gm-pane-left { position: static; max-height: none; overflow: visible; padding: 0; }
-  .gm-nav-head { flex-wrap: wrap; }
-  .gm-nav-file .gm-file-main { flex-wrap: wrap; }
+  .gm-pane-left { padding: 0 0 6px; }
+  .gm-nav-head { flex-wrap: nowrap; }
+  .gm-nav-file .gm-file-main { flex-wrap: nowrap; }
   .gm-source-chip { margin-left: 0; white-space: normal; }
-  .gm-detail-pane { padding: 8px; }
+  .gm-detail-pane { padding: 8px 0 0; }
   .gm-diff-area .gm-diff-scroll { max-height: 360px; }
+  .gm-diff-row { grid-template-columns: 32px 32px 18px minmax(0, 1fr); }
+  .gm-diff { font-size: 11px; }
+  .gm-diff-code { padding-right: 8px; }
   .gm-compose-actions { align-items: stretch; }
   .gm-compose-secondary { flex: 1 1 100%; }
   .gm-compose-actions .gm-commit-btn { flex: 1 1 100%; height: 30px; }
   .gm-generate-btn { height: 28px; }
+  .gm-generate-cluster { justify-content: flex-start; margin-left: 0; }
 }
 `
 
@@ -2981,6 +3274,7 @@ window.__ModuleLoader__.load({
         }, GitMosaicIcon))
       },
       meta: () => ({ stylesheets: {} }),
+      __test: Object.freeze({ parsePatch, buildPatchRows }),
     }
   },
 })

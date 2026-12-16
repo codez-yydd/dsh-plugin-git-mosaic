@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-git-mosaic",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
-  "description": "Local multi-repository Git workbench for DeepSeek Harness: simultaneous repository cards, staged commits, diffs, commit graph and branch viewing.",
+  "description": "Local multi-repository Git workbench for DeepSeek Harness: multi-repository changes, staged commits, diffs, commit graph and branch viewing.",
   "type": "module",
   "main": "./host.js",
   "exports": {

@@ -306,6 +306,12 @@ test('commit-message generation enforces input limits, excludes unsafe-only sele
     if (mode === 'mosaic-error') {
       throw new MosaicError('LLM_FAILED', 'provider leaked key sk-another-secret', { status: 502 })
     }
+    if (mode === 'context-window-error') {
+      throw new MosaicError('LLM_INPUT_TOO_LARGE', 'provider raw context overflow', {
+        status: 413,
+        details: { diagnostic: { category: 'context_window', provider: 'test', model: 'test-model', finishKind: 'error', failureCode: 'CONTEXT_WINDOW_EXCEEDED', httpStatus: 400, hasText: false, elapsedMs: 1 } },
+      })
+    }
     return { text: 'feat: safe' }
   }, { llmMaxInputBytes: 900, llmPerFileDiffMaxBytes: 600 })
   const repoId = (await service.scan('ws-test', { fresh: true })).repositories[0].id
@@ -350,12 +356,20 @@ test('commit-message generation enforces input limits, excludes unsafe-only sele
     () => service.generateCommitMessage('ws-test', repoId, [safeRef], 'en'),
     (error) => error.code === 'LLM_FAILED' && !/sk-|another-secret/i.test(error.message),
   )
+  mode = 'context-window-error'
+  await assert.rejects(
+    () => service.generateCommitMessage('ws-test', repoId, [safeRef], 'en'),
+    (error) => error.code === 'LLM_INPUT_TOO_LARGE' &&
+      !/provider raw context overflow/i.test(error.message) &&
+      error.details?.diagnostic?.category === 'context_window' &&
+      error.details?.diagnostic?.failureCode === 'CONTEXT_WINDOW_EXCEEDED',
+  )
   mode = 'ok'
   const ok = await service.generateCommitMessage('ws-test', repoId, [safeRef, ref(credential), ref(empty)], 'en')
   assert.equal(ok.message, 'feat: safe')
   assert.equal(ok.includedCount, 1)
   assert.equal(ok.skippedCount, 2)
-  assert.equal(calls, 3)
+  assert.equal(calls, 4)
 })
 
 test('recovery-code filenames with synthetic bare numeric contents are skipped before the model stub sees them', async (t) => {

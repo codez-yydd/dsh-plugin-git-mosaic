@@ -118,3 +118,90 @@ test('every literal translation key exists and styles only use DSH theme tokens'
   assert.doesNotMatch(source, /@deepseek-ai\/dsh-client-ui-primitives/, 'the client must not import client UI packages as modules')
   assert.doesNotMatch(source, /document\.body\.append|document\.createElement\(/, 'the client must render inside its slot entry')
 })
+
+test('diff parser hides raw headers, preserves combined hunks, and computes old/new line numbers from anchored hunk ranges', () => {
+  const { parsePatch } = loadClient().__test
+  const plain = (value) => JSON.parse(JSON.stringify(value))
+  const normal = parsePatch([
+    'diff --git a/sample.txt b/sample.txt',
+    'index 1111111..2222222 100644',
+    '--- a/sample.txt',
+    '+++ b/sample.txt',
+    '@@ -16,3 +16,4 @@ function demo() {',
+    ' context sixteen',
+    '-old seventeen',
+    '+new seventeen',
+    '+added eighteen',
+    ' context eighteen',
+    '@@ -30,2 +31,2 @@ second hunk',
+    ' context thirty',
+    '-old thirty-one',
+    '+new thirty-two',
+  ].join('\n'))
+  assert.deepEqual(plain(normal.rows.map((row) => [row.kind, row.old, row.next, row.text])), [
+    ['hunk', '', '', '@@ -16,3 +16,4 @@ function demo() {'],
+    ['ctx', '16', '16', 'context sixteen'],
+    ['del', '17', '', 'old seventeen'],
+    ['add', '', '17', 'new seventeen'],
+    ['add', '', '18', 'added eighteen'],
+    ['ctx', '18', '19', 'context eighteen'],
+    ['hunk', '', '', '@@ -30,2 +31,2 @@ second hunk'],
+    ['ctx', '30', '31', 'context thirty'],
+    ['del', '31', '', 'old thirty-one'],
+    ['add', '', '32', 'new thirty-two'],
+  ])
+  assert.ok(normal.rows.every((row) => !row.text.startsWith('diff --git') && !row.text.startsWith('--- ') && !row.text.startsWith('+++ ')))
+  assert.deepEqual(plain(normal.notes), [])
+
+  const tricky = parsePatch([
+    'diff --git a/markers.md b/markers.md',
+    'index 3333333..4444444 100644',
+    '--- a/markers.md',
+    '+++ b/markers.md',
+    '@@ -16,2 +16,2 @@',
+    '---- removed marker line',
+    '++++ added marker line',
+    ' ordinary context',
+  ].join('\n'))
+  assert.deepEqual(plain(tricky.rows.slice(1).map((row) => [row.kind, row.old, row.next, row.text])), [
+    ['del', '16', '', '--- removed marker line'],
+    ['add', '', '16', '+++ added marker line'],
+    ['ctx', '17', '17', 'ordinary context'],
+  ])
+
+  const rename = parsePatch([
+    'diff --git a/old-name.txt b/new-name.txt',
+    'similarity index 100%',
+    'rename from old-name.txt',
+    'rename to new-name.txt',
+  ].join('\n'))
+  assert.deepEqual(plain(rename.rows), [])
+  assert.deepEqual(plain(rename.notes), [{ key: 'diffSummaryRename', params: { from: 'old-name.txt', to: 'new-name.txt' } }])
+
+  const mode = parsePatch([
+    'diff --git a/run.sh b/run.sh',
+    'old mode 100644',
+    'new mode 100755',
+  ].join('\n'))
+  assert.deepEqual(plain(mode.rows), [])
+  assert.deepEqual(plain(mode.notes), [{ key: 'diffSummaryMode', params: { from: '100644', to: '100755' } }])
+
+  const combined = parsePatch([
+    'diff --cc conflict.txt',
+    'index 5555555,6666666..7777777',
+    '--- a/conflict.txt',
+    '+++ b/conflict.txt',
+    '@@@ -1,2 -1,2 +1,3 @@@',
+    '  common line',
+    '- ours only',
+    ' -theirs only',
+    '++both added',
+  ].join('\n'))
+  assert.deepEqual(plain(combined.rows), [
+    { kind: 'hunk', old: '', next: '', sign: '', text: '@@@ -1,2 -1,2 +1,3 @@@' },
+    { kind: 'ctx', old: '', next: '', sign: '  ', text: 'common line' },
+    { kind: 'del', old: '', next: '', sign: '- ', text: 'ours only' },
+    { kind: 'del', old: '', next: '', sign: ' -', text: 'theirs only' },
+    { kind: 'add', old: '', next: '', sign: '++', text: 'both added' },
+  ])
+})

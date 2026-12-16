@@ -1,99 +1,73 @@
 # dsh-plugin-git-mosaic
 
-DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.2.2**；`package.json` 保持 `private: true`。
+DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.3.0**；`package.json` 保持 `private: true`。
 
-![Git Mosaic 双栏工作台](docs/verification-workbench.png)
+![Git Mosaic 深色宽屏工作台](docs/verification-workbench.png)
 
-窄屏（文件列表在上、差异与提交区在下）：
+深色窄屏（文件列表在上，差异与底部提交区在下）：
 
-![Git Mosaic 窄屏工作台](docs/verification-narrow.png)
+![Git Mosaic 深色窄屏工作台](docs/verification-narrow.png)
 
-截图来自隔离 DSH profile 与临时测试仓库，不含真实业务源码或差异。
+截图来自隔离 DSH profile 与临时**合成**仓库，不含真实业务源码或真实差异。
 
-## 0.2.0 重点
+## 0.3.0 重点
 
-0.2.1 补充按文件名保守排除 recovery/backup codes（含 2FA/MFA/OTP 等同类命名，忽略分隔符与大小写，如 `npm_recovery_codes.txt`、`backup-codes.txt`、`recoveryCodes.txt`）；仅含裸数字的恢复码文件也不会进入模型输入。
-
-- **双栏工作台**：左栏用紧凑卡片同时显示多个仓库，展开后可扫读逐文件复选框、来源与状态；右栏显示当前仓库的文件差异、提交草稿与操作，以及「提交历史」「分支」页签。目标仓库始终在右栏顶部标明。
-- **文件名优先**：文件行先显示文件名，父目录作为次级省略文本，重命名来源不挤占文件名；完整路径和重命名信息保留在行 tooltip 中。
-- **逐文件与组级选择**：组复选框支持全选、取消全选与半选（indeterminate）；冲突项不可勾选。已暂存快照、未暂存工作树改动和未跟踪文件都能勾选；同一路径在已暂存与未暂存组之间互斥，切换来源时自动移除另一来源的选择。
-- **暂存所选 → 提交所选**：「暂存所选」只暂存当前仓库中勾选的未暂存/未跟踪文件，保留其他已暂存条目；完成后选择按路径迁移到新的已暂存快照。「提交所选」只提交勾选的已暂存条目，未勾选的已暂存文件仍然暂存，工作树、未暂存改动、其他仓库及真实 index 均不受影响。
-- **安全的所选提交**：在 `mkdtemp` 临时目录中用私有 `GIT_INDEX_FILE` 基于 `expectedHead` 构建提交 index，仅复制所选的真实已暂存条目并移除所选删除/重命名的旧路径，再执行正常 `git commit`（含 hooks）。unborn 分支使用空树；失败、取消或 hook 拒绝后清理临时 index，临时快照规则不变。不自动重试，不绕过 hooks。
-- **按需生成提交信息**：按钮位于提交草稿旁，只对显式勾选的当前仓库文件调用 DSH 配置的默认模型一次，结果填入草稿且可编辑；不自动暂存、提交或调用工具。详见下方数据发送说明。
-- **隐私说明更聚焦**：页面底部不再重复长段落；按钮附近只保留一句「生成会把所选文件的路径和差异发送给 DSH 默认模型。」，完整细节放在按钮/说明的 tooltip 与本文档。
-- **工作区下拉只显示标题**：下拉选项仅使用 DSH 工作区 `title`，不显示绝对路径。
+- **修复提交信息生成**：OpenCode Go 的每次文本请求需要稳定会话路由标识；DSH 的 pi-ai 适配器只在 `sessionId` 存在时添加 `x-opencode-session`。生成现在为每个独立辅助任务创建组件自有、不可预测的 opaque UUID，作为 `sessionId` 沿同一次 `prepareCall → stream` 路径稳定传递，并带公开的辅助 purpose `git-mosaic-commit-message`；不创建或借用真实 Agent 会话，不读取用户身份。
+- **短任务的推理与输出预算**：不再沿用默认选择中的 `max` 推理和 160-token 上限。通过 `ctx.llm.prepareCall()` 的公开 `configure(controls, model)` 回调，按模型 capability 选择 `off` / `none` / `minimal` / `low`，若均不支持则取最低可用档；非推理或已关闭推理用 160 tokens，需要推理时最高 2048 tokens，并受模型 `defaultMaxTokens` 限制。仍只使用 DSH 已配置的默认 provider/model，不改用户全局默认、不自动切换模型。
+- **安全故障诊断**：同一模型桩/真实桌面路径区分 finish 的 `stop`、`max-tokens`、`tool-calls`、`aborted`、`error` 与安全 failure code/HTTP status；超时、输出截断、限流、额度、认证、模型不可用、空/过长/不可用输出分别映射到固定安全错误码与可操作文案。Host 只记录短结构：`provider/model`、所选 `reasoningEffort`、`maxTokens`、`finishKind`、安全 `failureCode`、整数 `httpStatus`、`hasText`、耗时；**不记录** provider 原始错误 message、请求/响应正文、凭据、diff 或 draft。UI 可显示同一安全诊断。
+- **模型可见**：`scan` 响应附带从已认证本机 API 解析的 `generation` 元数据（仅 provider/model 与可用性，不含密钥或 URL）；提交区生成按钮附近持续显示实际默认模型，不可用时明确标注。
+- **平面编辑器式深色工作台**：移除逐仓库灰底圆角卡片和外框；仓库之间用细分隔线，单行仓库标题/分支/计数，文件缩进显示文件名（父目录淡色次级，重命名来源留在 tooltip），勾选/选中只用轻背景和短色条；右栏差异/提交为无外框编辑器式布局，右栏目标仓库、更改/历史/分支导航与底部提交动作区保持可见，避免被吸顶工具栏盖住。空 diff 只是无边框提示，不画表单式虚线框。
+- **Diff 正确性与可扫读性**：用锚定 hunk 正则 `^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@` 同时恢复旧/新行号，支持多个 hunk、增删及内容恰好以 `---` / `+++` 开头的行；隐藏原始 `diff --git`、`index`、`---`、`+++` 等头部。纯重命名/复制、权限/模式变更等无 hunk 情况显示简短摘要。冲突 combined diff（`@@@` / `@@@ ... @@@`）保留完整内容和各父前缀的 `+/-` 语义，不伪造旧/新行号。长行自动换行，增删语义颜色保留。
+- **保留并压缩既有能力**：逐文件/组级 tri-state 勾选、同路径暂存/未暂存互斥、暂存所选→按路径迁移→提交所选、私有临时 index 的正常 hooks 提交、真实 index/未选 staged/工作树/其他仓库隔离、凭据型路径与疑似秘密内容保守跳过、总输入 24 KiB/单文件 12 KiB/最多 60 文件限制均保留。恢复码/备份码文件名（含 2FA/MFA/OTP、大小写/分隔符/紧邻写法）继续在读取内容前排除。
 
 ## 主要功能
 
-- **原生入口与多仓库发现**：通过 `sidebar.panellist` 与 `main` 插槽注册「Git 工作台」入口，不替换 Shell 或向 `document.body` 追加内容。工作区根目录自身是 Git 仓库时直接使用；否则只发现直属子目录中带 `.git` 的仓库，不递归、不跟随目录符号链接，最多 100 个。目录下拉只显示标题，仓库显示名称、分支和计数。
-- **过滤、刷新与展开**：顶部可选择工作区、按仓库名/分支/文件过滤、刷新、展开全部或收起全部；首次加载自动展开所有有改动或读取失败的卡片。
-- **差异与暂存**：按冲突 / 已暂存 / 未暂存 / 未跟踪分组；可看暂存区 diff、工作树 diff、未跟踪文本，以及重命名的来源。二进制、大文件、符号链接与空文件只显示明确提示。逐文件保留「暂存」「取消暂存」「标记已解决」及「暂存全部」「取消暂存全部」。
-- **暂存、提交与并发保护**：所选提交要求显式的已暂存选择；提交前校验工作流、冲突、HEAD 与完整 `stagedSnapshot`，外部修改暂存区会被拒绝并要求刷新重确认。合并、变基、`git am`、cherry-pick、revert、bisect、sequencer 或未解决冲突期间锁定提交。每个 canonical working tree / Git dir / index 有独立写锁，重复或并发写入返回 `REPO_BUSY`。
-- **提交信息生成范围**：仅 `zh` / `en` 两种目标语言（跟随当前界面语言）；最多勾选 60 个文件、总 prompt 输入 24 KiB、单文件 diff 12 KiB；供应商输出限制为 160 tokens / 160 字符，超时 25 秒。服务端只接收选中项与语言，不接收草稿。若生成期间草稿或选择发生变化，返回结果会被丢弃并提示，不覆盖用户输入；加载、成功、跳过数量或错误状态均在提交区内联显示。
-- **Git Log 与分支（保留）**：最近 80 个提交的拓扑日志、提交图、引用徽标、提交详情与第一父提交文件 diff；只读分支、上游/领先落后状态、远程分支与标签。
+- **原生入口与多仓库发现**：通过 `sidebar.panellist` 与 `main` 插槽注册；工作区根目录是 Git 仓库时直接使用，否则仅发现直属子目录中带 `.git` 的仓库，最多 100 个，不跟随目录符号链接。工作区下拉只显示标题，不显示绝对路径。
+- **过滤、刷新与展开**：顶部可过滤仓库/分支/文件、刷新、展开或收起全部；首次加载自动展开所有有改动或读取失败的仓库。
+- **差异与暂存**：按冲突/已暂存/未暂存/未跟踪分组；可看暂存快照、工作树完整文件、未跟踪文本、重命名来源；二进制、大文件、符号链接、空文件有明确提示。逐文件暂存/取消暂存/标记已解决及全部暂存/取消。
+- **安全的所选提交**：提交只使用明确勾选的已暂存条目；`mkdtemp` 私有 `GIT_INDEX_FILE` 基于 `expectedHead` 构建，复制真实 index 的所选 stage 0 条目并移除所选删除/重命名的旧路径，运行正常 `git commit`（含 hooks），不写真实 index；失败/取消后清理临时目录，不重试。提交前校验工作流、冲突、HEAD 与完整 `stagedSnapshot`，写锁按 canonical 仓库隔离。
+- **历史与分支（只读）**：最近 80 个提交拓扑日志/提交图/引用、选中提交详情与第一父提交 diff；本地/远程分支、上游/领先落后、标签查看。
+- **辅助生成不自动写 Git**：生成仅填入可编辑草稿；若请求期间草稿或选择变化则丢弃结果并提示，不覆盖输入；不暂存、不提交、不改 index。
 
 ## 安装与使用
 
-要求 DSH `0.3.0-rc.3`（`^0.3.0-rc.3`）、Node.js >= 20、本机可用的 `git`。无构建步骤、无运行时 npm 依赖、无安装脚本。建议先安装到隔离或测试 profile。
+要求 DSH `0.3.0-rc.3`（`engines.dsh: ^0.3.0-rc.3`）、Node.js >= 20、本机可用的 `git`；无构建步骤、无运行时 npm 依赖、无安装脚本。建议先在隔离或测试 profile 验证。
 
 ```sh
 dsh plugin --profile <profile> add /path/to/dsh-plugin-git-mosaic
 ```
 
-启动或刷新 DSH 后打开「Git 工作台」：
-
-1. 在顶部选择工作区；左栏浏览仓库与文件，点击文件行/主按钮在右栏查看 diff。
-2. 用文件或组复选框选择要暂存的未暂存/未跟踪文件，点击「暂存所选」；或直接勾选已暂存快照，填写/生成提交信息后点击「提交所选」。
-3. 需要提交信息时点击「生成提交信息」；不选择文件时按钮禁用并提示。
-4. 右侧「提交历史」「分支」页签提供日志和只读分支视图。
+打开侧边栏「Git 工作台」：选择工作区，在左侧展开仓库并点击文件查看差异；用复选框选择文件，必要时「暂存所选」，填写或点击「生成提交信息」，再「提交所选」。右侧「提交历史」「分支」页签保留日志和只读分支视图。
 
 ## 数据发送、Git 与安全边界
 
-- **本体操作是本机 Git**：浏览器只发送 `workspaceId`、不透明 `repoId`、分组、Host 生成的文件 key 和 commit id。Host 校验已注册工作区及 canonical 路径；子进程无 Shell、固定参数、在 `--` 后传字面路径，清除外部 diff/编辑器/继承 Git 环境；每次校验仓库身份并使用固定 `--git-dir` / `--work-tree`。不信任的 `.git` 链接会被拒绝，只有回链和 canonical 路径均核实的 linked worktree 可用。
-- **只有点击生成才发送模型内容**：`generateCommitMessage` 只处理当前仓库显式勾选的文件。逐项收集选中路径与 diff，然后通过 Host 的 `ctx.get('llm')` 与 `ctx.get('agentDefaultModel').currentSelection()` 使用 DSH 默认模型，单次调用且无 tools、tool history、sessionId 或 purpose。**发送给模型的是选中文件的路径与差异，以及目标语言**；不发送未选文件、草稿、工作区路径或绝对路径。插件自身不保存这些内容。模型提供方的数据处理仍受 DSH 与所配置供应商条款约束。
-- **保守跳过**：凭据型路径（含 recovery/backup codes、2FA/MFA/OTP 恢复码/备份码文件名）、疑似凭据/密钥内容、二进制、符号链接、非 UTF-8、空 diff 或非文本内容不发送；单文件或整体超限时整次拒绝且不调用模型。全部跳过时返回无可用改动的安全错误。已暂存项读取 index 快照；未暂存项读取 HEAD 到完整工作树（含暂存+未暂存）的差异，因此不读取未选文件。生成过程不持有 Git 写锁、不暂存、不提交，也不改变 index。
-- **错误脱敏**：模型不可用、超时、取消、工具调用、截断、过长/空输出、输入超限等映射为固定安全错误码与中文/英文提示，不把供应商原始错误、请求或响应泄露到 UI。请求取消会中止信号；不自动重试。
-- **所选提交隔离**：`stageSelected` 是一次针对所选路径的 `git add -A -- ...`，不改动其他 index 条目。`commit` 的临时 index 只复制所选且仍为 stage 0 的真实 index 条目，只移除所选已暂存删除/重命名的 `oldPath`；随后在临时 index 上校验并执行正常提交。真实 index 字节、未选已暂存项、未暂存改动、未跟踪文件及其他仓库保持不变；git hooks 正常执行，hook 拒绝时 HEAD 与真实 index 不变。临时目录在结束时清理。
-- **API 与资源限制**：Host 只注册 `POST /api/gitMosaic`（Connection 认证、buffered、loopback/Origin 围栏）；请求体上限 64 KiB，各动作字段严格白名单，拒绝未知 action 与额外字段。动作集合：`scan`、`stageFile`、`unstageFile`、`stageAll`、`unstageAll`、`stageSelected`、`commit`、`generateCommitMessage`、`diff`、`log`、`branches`、`commitDetail`、`commitDiff`。Git 单次超时读 8 秒、写 30 秒，输出上限状态 2 MiB、diff 384 KiB、未跟踪文本 256 KiB、日志 1 MiB；取消/超时/超限会终止进程组并等待退出后释放 FIFO 容量（最多 4）。
-- **文件读取边界**：未跟踪与选中读取都经仓库内无符号链接检查并使用 `O_NOFOLLOW` 打开普通文件；所有 diff 带 `--no-ext-diff --no-textconv`，只读命令用 `core.fsmonitor=false` 与 `GIT_OPTIONAL_LOCKS=0`。
-
-## 代码结构
-
-| 文件 | 作用 |
-| --- | --- |
-| `host.js` | Host 入口：注入 `workspaceRegistry`、`connection`，通过 `ctx.get` 连接 `llm` 与 `agentDefaultModel` |
-| `client.js` | Client 原生扩展：双栏工作台、选择/草稿状态、按需生成、差异/日志/分支与内联主题样式 |
-| `lib/api.js` | 动作白名单、schema 与 JSON/Content-Type/大小校验、安全错误映射 |
-| `lib/git-service.js` | 发现、身份验证、状态/差异、选择校验、暂存所选、临时 index 提交、生成输入收集、日志/分支 |
-| `lib/llm.js` | DSH 默认模型适配：单次无工具流式调用、取消/超时、输出校验与错误脱敏 |
-| `lib/runner.js` | Git 可执行文件查找、环境清理、固定参数、只读加固、信号量与进程组终止 |
-| `lib/porcelain.js` | porcelain v2 / 日志 / 引用 / name-status / 提交详情解析 |
-| `lib/errors.js` | 安全 typed error |
-| `package.json`, `git-mosaic.yml`, `locale/*.json`, `icon.svg` | DSH bundle/client 清单、私有标记、补丁、本地化描述与图标 |
-| `test/*.test.js` | 核心、Runner、API、选择/生成、LLM、Host 接线、Client 静态与清单测试 |
+- **只有点击生成才调用模型**：只处理当前仓库显式勾选的条目；按需读取所选路径的暂存快照或工作树差异，通过 Host 的 `ctx.get('llm')` / `ctx.get('agentDefaultModel').currentSelection()` 单次调用默认模型。发送内容仅为所选文件路径与 diff、系统提示及目标语言；不发送未选文件、草稿、工作区路径或绝对路径。凭据型路径（`.env*`、密钥、恢复/备份码等）、疑似秘密模式、二进制、符号链接、非 UTF-8、空 diff/不允许类型跳过；全部不可用则不发请求。
+- **辅助请求契约**：`purpose: 'git-mosaic-commit-message'`、组件自有 `sessionId`（每任务随机 UUID）；无 tools、toolHistory、真实会话或用户身份字段。适配器按公开 DSH 契约将需要的信息映射到传输层；本插件不读取、打印或保存凭据。
+- **错误安全**：模型不可用、超时、截断、限流、额度、认证、provider error、工具调用、空/过长输出都替换为固定错误码/文案；安全诊断只含白名单分类元数据，不包含 provider 原始错误 message、正文、密钥或 URL。请求可取消，不自动重试。
+- **本机 Git 加固**：浏览器只传 `workspaceId`、不透明 `repoId`、分组、Host 生成的 key、commit id 与所选引用；Host 校验已注册工作区、canonical 路径、仓库身份和 linked worktree 契约；子进程无 Shell、全局 `--literal-pathspecs`、`--` 后传字面路径、固定 `--git-dir/--work-tree`、清理继承 Git/diff/editor 环境、只读 `core.fsmonitor=false`、diff `--no-ext-diff --no-textconv`。读取用 `O_NOFOLLOW`/普通文件检查。
+- **连接与限制**：Host 通过 `ctx.connection.fetch.register` 注册认证的 `POST /api/gitMosaic`（缓冲请求体、64 KiB 上限、严格 action 字段白名单）；动作含 `scan`、`stageFile`、`unstageFile`、`stageAll`、`unstageAll`、`stageSelected`、`commit`、`generateCommitMessage`、`diff`、`log`、`branches`、`commitDetail`、`commitDiff`。Git 读 8 秒/写 30 秒超时，输出限制状态 2 MiB、diff 384 KiB、未跟踪文本 256 KiB、日志 1 MiB；取消/超时/超限终止进程组后再释放并发名额（最多 4）。状态短缓存 750 ms，刷新/写后清理。
 
 ## 验证
 
-本机 macOS、DSH `0.3.0-rc.3`、Git `2.54.0`、Node.js `v20.19.5`。所有 Git 写验证只用临时仓库并清理；未对真实业务仓库执行写操作，也未在工作区外保留业务 diff 内容。
+本机 macOS、DSH `0.3.0-rc.3`、Node.js `v20.19.5`。自动化与页面验证只使用临时合成仓库/模型桩；真实桌面验收只点选唯一合成差异，不读真实业务仓库、恢复码或凭据。
 
 ```sh
 npm test
 npm run check
 ```
 
-- **自动化**：`npm test` 共 **36 个顶层测试**全部通过。保留原 25 个核心/API/Client/Runner 测试，并新增选择/生成/LLM 测试与 1 个真实 `apply(ctx)` Host 接线测试：真实临时仓库的所选提交、index 字节不变、未选 staged/worktree/其他仓库不变、hook 失败回滚、unborn、selected 迁移、凭据/超限/取消/错误脱敏、无 session/tool 的单次模型桩请求、默认模型未注册、输出规范化、Host 通过 `ctx.get` 解析模型，以及合成裸数字 recovery/backup codes 文件名被跳过且其路径与内容不进入模型桩输入。`npm run check` 对全部入口与模块做语法检查。
-- **隔离 DSH 真实页面（无头 Chrome）**：官方 `dsh plugin add` 到临时 `web` profile 后用 `--no-open --port 0` 启动。验证双栏布局、文件名优先与 tooltip、工作区下拉仅标题、复选框不打开 diff 且不滚动、组级全选/取消/半选、同路径互斥、窄屏点文件自动滚到右侧差异、无需横向溢出、草稿与生成状态内联显示；点击文件行时右侧显示对应 diff 与来源。
-- **真实 Host + 临时模型桩**：在隔离 profile 中临时插入假 adapter 并把默认模型指到 `mosaic-stub/stub-model`（仅临时目录，不调用真实模型）。真实 `ctx.get('llm')` / `agentDefaultModel` 路径成功完成一次无工具、无 session 的请求；捕获确认请求只有 `maxTokens/messages/model/provider/signal/system`，内容仅包含当前勾选的路径与 diff，不含未选文件、草稿或工作区路径。验证了生成中改草稿会丢弃结果、成功生成可编辑且不改 Git、`local-secret.txt` 被跳过且内容不进入模型、UI「暂存所选」按路径迁移选择、最后通过 UI「提交所选」只提交两个选中文件，其余 staged、unstaged、untracked 与其他仓库保持不变。
-- **原只读检查**：通用脚本对任意非 Git 父目录只做 `scan(fresh: true)` 只读数量统计，不展示或传输真实业务内容；不把真实用户目录写入文档或测试。
+- **自动化**：`npm test` 共 **38 个顶层测试**全部通过。覆盖原功能与安全边界，并新增：合成默认模型请求的 purpose、隔离 UUID 路由标识、推理最低档与 2048 预算、特殊 finish/错误分类与安全诊断、Host fake Llm `prepareCall(configure)` 接线、UI 模型元数据、diff 解析（起点 16、第二 hunk、`---`/`+++` 内容、原始头隐藏、纯重命名/模式摘要、无伪造行号的 combined hunk）。`npm run check` 对 host/client/lib 全部语法检查通过。
+- **隔离 DSH 真实页面**：临时 `web` profile + 合成仓库，无头 Chrome 深色/浅色/700px 窄屏验证：平面双栏、单行仓库头、文件名/淡目录、选中短线+轻底、无虚线空态、固定右栏与底部提交区、滚动时仓库标题不被吸顶栏遮挡、点击文件（不点复选框）才加载 diff、窄屏无横向溢出且点文件自动滚到详情、增删颜色与 16/18/36 行号正确、无原始 Git 头。路由 stub 验证限流/截断/成功文案与诊断显示，且请求不含 draft。
+- **真实桌面与真实默认模型（合成文件）**：已由 Codex 在真实 DSH Desktop 对唯一合成测试文件点击生成并成功回填提交信息；默认模型为 `opencode-go / deepseek-v4.1-flash`。另用临时 fake adapter 验证真实 `ctx.get('llm')`/`agentDefaultModel` 路径：只向模型桩传入选中路径与 diff，凭据/恢复码内容不进入请求，生成中改草稿/选择会丢弃结果，暂存所选后的路径迁移与最终只提交所选文件均不破坏其他 staged/worktree/仓库。
+- **原只读发现**：对非 Git 父目录只做通用只读数量统计，不把任何真实业务路径、仓库名或差异写入本文档/测试/模型。
 
 ## 当前限制
 
-- 不含 push / fetch / pull、分支切换/创建/删除、tag 写操作、cherry-pick/revert/reset/rebase/stash、hunk/行级暂存、amend、签名控制或冲突编辑器；冲突仅检测、锁定提交并允许外部解决后暂存。
-- 只发现直属仓库；嵌套仓库、目录符号链接和非标准 `.git` 文件不处理（真实 linked worktree 除外）；最多 100 个仓库。
-- 文件级 diff，不提供并排视图；单次 diff 384 KiB、未跟踪文件 256 KiB、最近 80 个提交、界面单次最多 2000 行，超出有提示。非 UTF-8 路径/文本可能显示不完整；超大仓库可能读超时并在该仓库卡片报错。
-- 模型生成依赖 DSH 已配置可用的默认模型与 provider；无默认模型或路由未注册时按钮可点但返回安全错误，不自动切换模型、不自动重试、不调用工具。模型服务是否可用、计费、限流与数据处理受 DSH/供应商配置约束；本仓库只用临时模型桩验证，未发送真实外部模型请求。
-- 本机 macOS 已实测；Windows 的进程组终止/路径大小写分支未在实机验证；未在真实桌面 Electron 进程做端到端验证。
-- 只读状态有 750 ms 短缓存以降低连续读取开销；「刷新」绕过缓存。写后清理相关差异/历史缓存并继续保留有效草稿与选择。
+- 不含 push/fetch/pull、分支写操作、tag 写操作、cherry-pick/revert/reset/rebase/stash、hunk/行级暂存、amend、签名控制或冲突编辑器；冲突期间仅检测并锁定提交。
+- 只发现直属仓库；嵌套仓库、目录符号链接与非标准 `.git` 文件不处理（真实 linked worktree 除外）；最多 100 个仓库。
+- 文件级 diff，不提供并排视图；单次 diff 384 KiB、未跟踪文件 256 KiB、最近 80 个提交、界面单次最多 2000 行；超限有提示。非 UTF-8 路径/文本可能显示不完整；大仓库可能读超时并在该仓库卡片报错。
+- 生成依赖 DSH 已配置且可用的默认 provider/model 与其支持的推理档；OpenCode Go 路由识别依赖 DSH/pi-ai 按 `sessionId` 注入协议头。不同模型/供应商的实际限流、额度、内容策略和数据处理受其配置约束。Provider 原始错误仅用于安全分类，不入库、不显示、不发送到其他服务。
+- macOS 已实测；Windows 路径/进程组分支未实机验证。
 
 ## 许可证
 

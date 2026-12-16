@@ -1,6 +1,6 @@
 import { handleApiRequest } from './lib/api.js'
 import { createGitMosaicService } from './lib/git-service.js'
-import { createDshLlmTextGenerator } from './lib/llm.js'
+import { createDshLlmTextGenerator, describeDshDefaultGeneration } from './lib/llm.js'
 
 export const name = 'dsh-git-mosaic'
 export const inject = ['workspaceRegistry', 'connection']
@@ -10,11 +10,31 @@ export const inject = ['workspaceRegistry', 'connection']
  * Connection. Repository paths and commands never come from the browser.
  */
 export function apply(ctx) {
+  const getLlm = () => ctx.get?.('llm')
+  const getDefaultModelSelection = () => ctx.get?.('agentDefaultModel')?.currentSelection()
+  const reportGenerationDiagnostic = (diagnostic) => {
+    const line = '[git-mosaic] generation ' + JSON.stringify(diagnostic)
+    try {
+      if (typeof ctx.logger?.warn === 'function') {
+        ctx.logger.warn(line)
+        return
+      }
+    } catch {
+      // Logging must never affect generation.
+    }
+    try {
+      console.warn(line)
+    } catch {
+      // Logging must never affect generation.
+    }
+  }
   const generateText = createDshLlmTextGenerator({
-    getLlm: () => ctx.get?.('llm'),
-    getDefaultModelSelection: () => ctx.get?.('agentDefaultModel')?.currentSelection(),
+    getLlm,
+    getDefaultModelSelection,
+    reportDiagnostic: reportGenerationDiagnostic,
   })
-  const service = createGitMosaicService({ workspaceRegistry: ctx.workspaceRegistry, generateText })
+  const describeGeneration = () => describeDshDefaultGeneration({ getLlm, getDefaultModelSelection })
+  const service = createGitMosaicService({ workspaceRegistry: ctx.workspaceRegistry, generateText, describeGeneration })
   ctx.effect(() =>
     ctx.connection.fetch.register({
       path: '/api/gitMosaic',
