@@ -1,0 +1,4 @@
+- insert:
+    - id: git-mosaic
+      name: dsh-plugin-git-mosaic
+      config: {}
