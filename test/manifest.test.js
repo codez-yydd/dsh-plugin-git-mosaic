@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
-test('private bundle manifest, patch, resources and display metadata are complete', async () => {
+test('publishable bundle manifest, patch, resources and display metadata are complete', async () => {
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'dsh-plugin-git-mosaic')
-  assert.equal(pkg.private, true)
+  assert.notEqual(pkg.private, true, 'published package must not enable private: true')
   assert.equal(pkg.publishConfig, undefined)
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.main, './host.js')

@@ -1698,7 +1698,7 @@ window.__ModuleLoader__.load({
     function WorkbenchDetail(props) {
       const {
         repo, activeTab, t, diffSel, diffStates, logState, logSelected, branchState,
-        detailRef, actionError,
+        detailRef, actionError, composer,
         onTabChange, onRefreshLog, onSelectCommit, onSelectCommitFile, onRefreshBranches, onRetryRepo,
       } = props
       const status = repo.status
@@ -1745,13 +1745,16 @@ window.__ModuleLoader__.load({
             )
             : null,
         ),
-        h('div', { className: 'gm-detail-body', id: 'gm-detail-panel-' + repo.id, role: 'tabpanel', 'aria-labelledby': 'gm-tab-' + repo.id + '-' + (activeTab || 'changes') }, body),
-        actionError
-          ? h('div', { className: 'gm-repo-error gm-detail-error', role: 'alert' },
-            h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
-            h('span', null, errorText(t, actionError)),
-          )
-          : null,
+        h('div', { className: 'gm-detail-scroll' },
+          h('div', { className: 'gm-detail-body', id: 'gm-detail-panel-' + repo.id, role: 'tabpanel', 'aria-labelledby': 'gm-tab-' + repo.id + '-' + (activeTab || 'changes') }, body),
+          actionError
+            ? h('div', { className: 'gm-repo-error gm-detail-error', role: 'alert' },
+              h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
+              h('span', null, errorText(t, actionError)),
+            )
+            : null,
+        ),
+        composer || null,
       )
     }
 
@@ -2345,7 +2348,11 @@ window.__ModuleLoader__.load({
         if (!closing && typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
             window.matchMedia('(max-width: 1039px)').matches) {
           window.requestAnimationFrame(() => {
-            const focusTarget = composerRef.current || detailRef.current
+            const detail = detailRef.current
+            const diffTarget = detail && typeof detail.querySelector === 'function'
+              ? detail.querySelector('.gm-change-detail')
+              : null
+            const focusTarget = diffTarget || detail || composerRef.current
             if (!focusTarget || typeof focusTarget.scrollIntoView !== 'function') return
             focusTarget.scrollIntoView({ block: 'start', behavior: 'auto' })
           })
@@ -3008,39 +3015,6 @@ window.__ModuleLoader__.load({
                   })),
                 ),
               ),
-              activeRepo && activeRepo.status
-                ? h(CommitComposer, {
-                  key: activeRepo.id,
-                  rootRef: composerRef,
-                  repo: activeRepo,
-                  status: activeRepo.status,
-                  t,
-                  busy: Boolean(busyRepo[activeRepo.id]),
-                  busyAction: busyRepo[activeRepo.id] || null,
-                  draft: drafts[activeRepo.id] || '',
-                  selected: selectionByRepo[activeRepo.id] || [],
-                  generation: generationByRepo[activeRepo.id],
-                  previewEntry: activePreview,
-                  generationCatalog,
-                  generationMeta: currentScan.generation,
-                  selectedModel,
-                  modelReset,
-                  onModelChange: handleModelChange,
-                  onDraftChange: (value) => updateDraft(activeRepo.id, value),
-                  onGenerate: () => handleGenerate(activeRepo),
-                  onStageSelected: () => handleStageSelected(activeRepo),
-                  onStageAll: () => handleStageAll(activeRepo),
-                  onUnstageAll: () => handleUnstageAll(activeRepo),
-                  onCommit: () => handleCommit(activeRepo),
-                  onCommitAndPush: () => handleCommitAndPush(activeRepo),
-                  pushState: pushInfoByRepo[activeRepo.id] || null,
-                  pushRemote: pushRemoteByRepo[activeRepo.id] || '',
-                  onPushRemoteChange: (remote) => handlePushRemoteChange(activeRepo.id, remote),
-                  pushPending: pushPendingByRepo[activeRepo.id] || null,
-                  onRetryPush: () => handleRetryPush(activeRepo),
-                  onDismissPushPending: () => handleDismissPushPending(activeRepo.id),
-                })
-                : null,
             ),
             activeRepo
               ? h(WorkbenchDetail, {
@@ -3054,6 +3028,39 @@ window.__ModuleLoader__.load({
                 branchState: branchByRepo[activeRepo.id],
                 detailRef,
                 actionError: actionErrors[activeRepo.id] || null,
+                composer: activeRepo.status
+                  ? h(CommitComposer, {
+                    key: activeRepo.id,
+                    rootRef: composerRef,
+                    repo: activeRepo,
+                    status: activeRepo.status,
+                    t,
+                    busy: Boolean(busyRepo[activeRepo.id]),
+                    busyAction: busyRepo[activeRepo.id] || null,
+                    draft: drafts[activeRepo.id] || '',
+                    selected: selectionByRepo[activeRepo.id] || [],
+                    generation: generationByRepo[activeRepo.id],
+                    previewEntry: activePreview,
+                    generationCatalog,
+                    generationMeta: currentScan.generation,
+                    selectedModel,
+                    modelReset,
+                    onModelChange: handleModelChange,
+                    onDraftChange: (value) => updateDraft(activeRepo.id, value),
+                    onGenerate: () => handleGenerate(activeRepo),
+                    onStageSelected: () => handleStageSelected(activeRepo),
+                    onStageAll: () => handleStageAll(activeRepo),
+                    onUnstageAll: () => handleUnstageAll(activeRepo),
+                    onCommit: () => handleCommit(activeRepo),
+                    onCommitAndPush: () => handleCommitAndPush(activeRepo),
+                    pushState: pushInfoByRepo[activeRepo.id] || null,
+                    pushRemote: pushRemoteByRepo[activeRepo.id] || '',
+                    onPushRemoteChange: (remote) => handlePushRemoteChange(activeRepo.id, remote),
+                    pushPending: pushPendingByRepo[activeRepo.id] || null,
+                    onRetryPush: () => handleRetryPush(activeRepo),
+                    onDismissPushPending: () => handleDismissPushPending(activeRepo.id),
+                  })
+                  : null,
                 onTabChange: (tab) => handleTabChange(activeRepo, tab),
                 onRefreshLog: () => loadLog(activeRepo.id, true),
                 onSelectCommit: (repoId, oid) => selectCommit(repoId, oid),
@@ -3903,8 +3910,8 @@ window.__ModuleLoader__.load({
 .gm-more-item:hover:not(:disabled) { background: color-mix(in srgb, var(--gm-brand) 10%, transparent); }
 .gm-more-item:disabled { opacity: 0.38; cursor: default; }
 
-.gm-detail-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 0 24px 16px; border: 0; border-radius: 0; background: transparent; }
-.gm-detail-head { position: sticky; top: calc(45px + var(--gm-top-clear)); z-index: 6; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; min-height: 37px; padding: 4px 2px 0 0; border-bottom: 1px solid var(--gm-line); background: var(--gm-base); }
+.gm-detail-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.gm-detail-head { display: flex; flex: none; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; min-height: 37px; padding: 4px 16px 0 20px; border-bottom: 1px solid var(--gm-line); background: var(--gm-base); }
 .gm-detail-title { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; padding-bottom: 4px; }
 .gm-detail-repo-name { max-width: 100%; overflow: hidden; color: var(--gm-text); font-size: 12px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 .gm-detail-head .gm-branch { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--gm-muted); font-size: 9.5px; line-height: 1.4; white-space: nowrap; }
@@ -3916,9 +3923,10 @@ window.__ModuleLoader__.load({
 .gm-detail-head .gm-tab-active { color: var(--gm-text); font-weight: 600; }
 .gm-detail-head .gm-tab-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 1px 1px 0 0; background: var(--gm-brand); }
 .gm-tab-count { color: var(--gm-muted); font-size: 9px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.gm-detail-body { display: flex; flex-direction: column; min-width: 0; padding-top: 7px; }
+.gm-detail-scroll { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0 16px 24px 20px; scrollbar-gutter: stable; }
+.gm-detail-body { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding-top: 7px; }
 .gm-detail-error { margin-top: 8px; }
-.gm-change-detail { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: calc(100vh - 150px); }
+.gm-change-detail { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 0; }
 .gm-diff-area { display: flex; flex-direction: column; flex: 1 1 auto; gap: 5px; min-width: 0; min-height: 0; }
 .gm-diff-current-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; min-width: 0; min-height: 24px; padding: 2px 2px 2px 0; color: var(--gm-muted); font-size: 9.5px; line-height: 1.4; }
 .gm-diff-current-head .gm-detail-section-label { color: var(--gm-muted); font-size: 9px; opacity: 0.85; }
@@ -3958,7 +3966,7 @@ window.__ModuleLoader__.load({
 .gm-diff-note { margin: 0; padding: 5px 9px; border-top: 1px solid var(--gm-line); background: var(--gm-layer1); color: var(--gm-muted); font-size: 10px; line-height: 1.45; }
 .gm-detail-pane .gm-log, .gm-detail-pane .gm-branches-pane { padding-top: 2px; }
 
-.gm-composer, .gm-composer.gm-commit { display: flex; flex: none; flex-direction: column; gap: 4px; min-width: 0; margin-top: 0; padding: 9px 10px 10px 12px; border-top: 1px solid var(--gm-line); background: var(--gm-base); color: var(--gm-text); }
+.gm-composer, .gm-composer.gm-commit { display: flex; flex: none; flex-direction: column; gap: 4px; width: 100%; min-width: 0; margin-top: 0; padding: 9px 16px 10px 20px; border-top: 1px solid var(--gm-line); background: var(--gm-base); color: var(--gm-text); }
 .gm-compose-head { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .gm-compose-title { display: flex; align-items: center; gap: 4px; flex: none; min-width: 0; }
 .gm-commit-label { color: var(--gm-text); font-size: 11.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
@@ -4024,21 +4032,22 @@ window.__ModuleLoader__.load({
 .gm-page button:focus-visible, .gm-page select:focus-visible, .gm-page input:focus-visible, .gm-page textarea:focus-visible, .gm-page summary:focus-visible, .gm-page [tabindex]:focus-visible { outline: 2px solid var(--gm-brand); outline-offset: 1px; }
 
 @media (min-width: 1040px) {
-  .gm-workbench { display: grid; grid-template-columns: clamp(330px, 27vw, 376px) minmax(0, 1fr); align-items: start; }
-  .gm-pane-left { position: sticky; top: calc(45px + var(--gm-top-clear)); align-self: start; height: calc(100vh - 45px - var(--gm-top-clear) - 12px); max-height: calc(100vh - 45px - var(--gm-top-clear) - 12px); overflow: hidden; border-right: 1px solid var(--gm-line); }
+  .gm-content-workbench { height: 100%; min-height: 0; }
+  .gm-content-workbench > .gm-topbar, .gm-content-workbench > .gm-banner { flex: none; }
+  .gm-workbench { display: grid; grid-template-columns: clamp(330px, 27vw, 376px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1 1 0; min-height: 0; align-items: stretch; }
+  .gm-pane-left { height: 100%; min-height: 0; overflow: hidden; border-right: 1px solid var(--gm-line); }
   .gm-pane-left-scroll { padding: 5px 9px 9px 12px; }
-  .gm-detail-pane { padding: 0 16px 28px 20px; min-height: calc(100vh - 45px - var(--gm-top-clear)); }
-  .gm-detail-head { top: calc(45px + var(--gm-top-clear)); }
-  .gm-change-detail { min-height: calc(100vh - 45px - var(--gm-top-clear) - 56px); }
+  .gm-detail-pane { height: 100%; min-height: 0; overflow: hidden; }
+  .gm-detail-scroll .gm-diff-scroll { max-height: none; overflow-y: visible; }
 }
 @media (max-width: 1039px) {
   .gm-topbar { position: static; }
   .gm-pane-left { position: static; height: auto; max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--gm-line); }
   .gm-pane-left-scroll { max-height: 42vh; overflow-y: auto; padding: 4px 0 6px 4px; }
-  .gm-composer { padding: 9px 0 10px; }
-  .gm-detail-pane { padding: 10px 0 24px; min-height: calc(100vh - 36px); }
-  .gm-detail-head { position: sticky; top: 0; z-index: 6; }
-  .gm-change-detail { min-height: 0; }
+  .gm-detail-pane { min-height: calc(100vh - 36px); overflow: visible; }
+  .gm-detail-head { padding: 9px 12px 0 14px; }
+  .gm-detail-scroll { flex: 1 1 auto; overflow: visible; padding: 0 12px 16px 14px; }
+  .gm-composer { padding: 9px 12px 10px 14px; }
   .gm-diff-area .gm-diff-scroll { max-height: 430px; }
 }
 @media (max-width: 720px) {
@@ -4049,13 +4058,13 @@ window.__ModuleLoader__.load({
   .gm-topbar-nav { width: 100%; margin-left: 0; justify-content: flex-start; }
   .gm-banner { margin: 6px 10px 0; }
   .gm-pane-left-scroll { padding: 4px 4px 6px 10px; }
+  .gm-detail-head { flex-wrap: wrap; gap: 2px 8px; padding: 9px 10px 0 12px; }
+  .gm-detail-scroll { padding: 0 10px 16px 12px; }
   .gm-composer { padding: 8px 10px 9px; }
   .gm-compose-head { flex-wrap: wrap; }
   .gm-model-control { flex: 1 1 180px; justify-content: flex-start; }
   .gm-model-select { flex: 1 1 140px; width: auto; }
   .gm-compose-actions .gm-commit-btn, .gm-compose-actions .gm-push-btn { flex: 1 1 auto; }
-  .gm-detail-pane { padding: 8px 10px 20px; }
-  .gm-detail-head { flex-wrap: wrap; gap: 2px 8px; }
   .gm-detail-head .gm-tabs { margin-left: 0; }
   .gm-diff-area .gm-diff-scroll { max-height: 360px; }
   .gm-diff-row { grid-template-columns: 32px 32px 18px minmax(0, 1fr); }
