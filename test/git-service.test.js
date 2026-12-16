@@ -17,6 +17,10 @@ async function commitCount(repo) {
   return Number((await git(repo, ['rev-list', '--count', 'HEAD'])).stdout.trim())
 }
 
+function stagedSelection(view) {
+  return view.status.entries.filter((entry) => entry.kind === 'staged').map((entry) => ({ group: 'staged', key: entry.key }))
+}
+
 test('discovers direct child repositories in a non-Git parent, ignoring non-repos and symlinks', async (t) => {
   const root = await makeRoot(t)
   const outside = await makeRoot(t, 'gm-outside-')
@@ -183,6 +187,7 @@ test('two temporary repositories: commit contains only the selected staged file;
     'alpha selected file only',
     alphaView.status.branch.oid,
     alphaView.status.stagedSnapshot,
+    stagedSelection(alphaView),
   )
   assert.equal(committed.refreshError, undefined)
   assert.equal(committed.committed.subject, 'alpha selected file only')
@@ -207,12 +212,12 @@ test('commit rejects none, conflicts, stale HEAD and stale staged snapshot; afte
   const repoId = (await service.scan('ws-test', { fresh: true })).repositories[0].id
   let view = (await service.scan('ws-test', { fresh: true })).repositories[0]
   await assert.rejects(
-    () => service.commit('ws-test', repoId, 'nothing', view.status.branch.oid, view.status.stagedSnapshot),
+    () => service.commit('ws-test', repoId, 'nothing', view.status.branch.oid, view.status.stagedSnapshot, []),
     (error) => error.code === 'NOTHING_STAGED',
   )
   await write(join(repo, 'one.txt'), 'one changed\n')
   await assert.rejects(
-    () => service.commit('ws-test', repoId, '   ', view.status.branch.oid, view.status.stagedSnapshot),
+    () => service.commit('ws-test', repoId, '   ', view.status.branch.oid, view.status.stagedSnapshot, []),
     (error) => error.code === 'MESSAGE_REQUIRED',
   )
   await service.stageFile('ws-test', repoId, 'unstaged', 'one.txt')
@@ -223,7 +228,7 @@ test('commit rejects none, conflicts, stale HEAD and stale staged snapshot; afte
   await write(join(repo, 'two.txt'), 'two changed externally\n')
   await git(repo, ['add', '--', 'two.txt'])
   await assert.rejects(
-    () => service.commit('ws-test', repoId, 'stale attempt', displayedHead, displayedSnapshot),
+    () => service.commit('ws-test', repoId, 'stale attempt', displayedHead, displayedSnapshot, []),
     (error) => error.code === 'STALE_INDEX',
   )
   assert.equal(await commitCount(repo), 1)
@@ -233,14 +238,14 @@ test('commit rejects none, conflicts, stale HEAD and stale staged snapshot; afte
   // An external commit also invalidates the old HEAD.
   await git(repo, ['commit', '-q', '-m', 'external commit'])
   await assert.rejects(
-    () => service.commit('ws-test', repoId, 'stale head', displayedHead, view.status.stagedSnapshot),
+    () => service.commit('ws-test', repoId, 'stale head', displayedHead, view.status.stagedSnapshot, []),
     (error) => error.code === 'STALE_HEAD',
   )
 
   await write(join(repo, 'three.txt'), 'three changed\n')
   await service.stageFile('ws-test', repoId, 'unstaged', 'three.txt')
   view = (await service.scan('ws-test', { fresh: true })).repositories[0]
-  await service.commit('ws-test', repoId, 'fresh confirmation', view.status.branch.oid, view.status.stagedSnapshot)
+  await service.commit('ws-test', repoId, 'fresh confirmation', view.status.branch.oid, view.status.stagedSnapshot, stagedSelection(view))
   assert.equal((await git(repo, ['show', '--format=', '--name-only', 'HEAD'])).stdout.trim().split('\n').sort().join(','), 'three.txt')
   assert.equal(await commitCount(repo), 3)
 })
@@ -265,7 +270,7 @@ test('duplicate concurrent writes are rejected, including through a second works
   await service.stageFile('ws-a', repoA, 'unstaged', 'file.txt')
   const view = (await service.scan('ws-a', { fresh: true })).repositories[0]
 
-  const first = service.commit('ws-a', repoA, 'only once', view.status.branch.oid, view.status.stagedSnapshot)
+  const first = service.commit('ws-a', repoA, 'only once', view.status.branch.oid, view.status.stagedSnapshot, stagedSelection(view))
   for (let attempt = 0; attempt < 100; attempt++) {
     try {
       if ((await readFile(sentinel, 'utf8')).startsWith('started')) break
@@ -275,11 +280,11 @@ test('duplicate concurrent writes are rejected, including through a second works
     await new Promise((resolve) => setTimeout(resolve, 20))
   }
   await assert.rejects(
-    () => service.commit('ws-a', repoA, 'only once', view.status.branch.oid, view.status.stagedSnapshot),
+    () => service.commit('ws-a', repoA, 'only once', view.status.branch.oid, view.status.stagedSnapshot, stagedSelection(view)),
     (error) => error.code === 'REPO_BUSY',
   )
   await assert.rejects(
-    () => service.commit('ws-b', repoB, 'alias duplicate', view.status.branch.oid, view.status.stagedSnapshot),
+    () => service.commit('ws-b', repoB, 'alias duplicate', view.status.branch.oid, view.status.stagedSnapshot, stagedSelection(view)),
     (error) => error.code === 'REPO_BUSY',
   )
   const result = await first
@@ -307,7 +312,7 @@ test('merge conflict state is explicit and commit is locked until the Git workfl
   assert.equal(conflictEntry.path, 'conflict.txt')
   const headBefore = view.status.branch.oid
   await assert.rejects(
-    () => service.commit('ws-test', repoId, 'must not commit', headBefore, view.status.stagedSnapshot),
+    () => service.commit('ws-test', repoId, 'must not commit', headBefore, view.status.stagedSnapshot, []),
     (error) => error.code === 'WORKFLOW_IN_PROGRESS' && error.details.operations.includes('merge'),
   )
 
@@ -318,7 +323,7 @@ test('merge conflict state is explicit and commit is locked until the Git workfl
   assert.deepEqual(result.status.status.inProgress, ['merge'])
   view = result.status
   await assert.rejects(
-    () => service.commit('ws-test', repoId, 'still merging', headBefore, view.status.stagedSnapshot),
+    () => service.commit('ws-test', repoId, 'still merging', headBefore, view.status.stagedSnapshot, []),
     (error) => error.code === 'WORKFLOW_IN_PROGRESS',
   )
   await git(repo, ['commit', '-q', '--no-edit'])
@@ -373,6 +378,7 @@ test('untrusted .git links are refused with a per-repo error; a genuine linked w
     'linked worktree commit',
     view.status.branch.oid,
     view.status.stagedSnapshot,
+    stagedSelection(view),
   )
   assert.equal(committed.committed.subject, 'linked worktree commit')
   assert.match((await git(worktree, ['log', '-1', '--format=%s'])).stdout, /linked worktree commit/)

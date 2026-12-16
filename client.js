@@ -51,8 +51,8 @@ window.__ModuleLoader__.load({
       unstage: '取消暂存',
       resolve: '标记已解决',
       groupConflict: '冲突',
-      groupStaged: '已暂存',
-      groupUnstaged: '未暂存',
+      groupStaged: '已暂存快照',
+      groupUnstaged: '未暂存（工作树）',
       groupUntracked: '未跟踪',
       'fileStatus.conflict': '冲突',
       'fileStatus.added': '新增',
@@ -152,7 +152,56 @@ window.__ModuleLoader__.load({
       'workflow.revert': '回退（revert）',
       'workflow.bisect': '二分查找（bisect）',
       'workflow.sequencer': '多步序列操作',
-      privacyNote: '所有 Git 读取、差异与提交均在本机由 DSH Host 处理，不会发送到外部模型。',
+      privacyNote: 'Git 读取、差异、暂存与提交均由本机 DSH Host 执行；只有点击「生成提交信息」时，当前已勾选文件的路径与 diff 才会发送给 DSH 配置的默认模型。',
+      repoListLabel: '仓库与更改',
+      detailsPaneLabel: '差异、提交与历史',
+      targetRepo: '目标仓库',
+      selectedCount: '已选 {count} 个文件',
+      selectedCountShort: '已选 {count}',
+      stageSelected: '暂存所选',
+      stagingSelected: '正在暂存所选…',
+      commitSelected: '提交所选',
+      commitSelectedHint: '仅提交 {name} 中已勾选的 {count} 个已暂存文件；未勾选的暂存、未暂存与工作树内容保持不变。',
+      commitHintNoSelection: '先在左侧勾选要提交的文件；只会提交明确勾选的已暂存内容，未勾选的暂存文件会保留。',
+      commitHintNeedStage: '所选中有 {count} 个尚未暂存的文件，请先点击「暂存所选」，再提交所选的暂存快照。',
+      toggleGroup: '勾选或取消「{group}」组',
+      toggleFile: '勾选 {path}',
+      conflictNotSelectable: '冲突文件不可勾选，请先解决并暂存。',
+      groupSelected: '本组已选 {selected} / {total}',
+      groupCount: '本组 {count} 个文件',
+      selectionSourceStaged: '来源：索引中的已暂存快照，不含工作树中尚未暂存的改动。',
+      selectionSourceUnstaged: '来源：工作树完整文件；批量暂存后按路径迁移选择。',
+      selectionSourceUntracked: '来源：未跟踪的新文件。',
+      sourceStaged: '暂存快照',
+      sourceUnstaged: '工作树改动',
+      sourceUntracked: '未跟踪文件',
+      generateCommitMessage: '生成提交信息',
+      generatingCommitMessage: '生成中…',
+      generatePrivacyNote: '生成会把所选文件的路径和差异发送给 DSH 默认模型。',
+      generatePrivacyDetail: '仅当前仓库已勾选文件的路径与 diff 会发送给 DSH 配置的默认模型；未选文件不会读取或发送，不发送草稿、工作区路径或绝对路径；不会自动暂存或提交。凭据型或疑似密钥内容会被保守跳过。',
+      generateHintNoSelection: '先勾选要生成提交信息的文件。',
+      generateHintWorkflow: '存在未完成工作流或冲突，暂不能生成提交信息。',
+      generateHintBusy: '此仓库正在执行写操作，完成后再生成。',
+      generateSuccess: '已根据 {count} 个所选文件生成草稿，可继续编辑。',
+      generateSkipped: '已生成草稿；另有 {count} 个所选文件因凭据、二进制、空文件或不支持而未发送。',
+      generateDiscarded: '选择或草稿已变化，已丢弃这次的生成结果。',
+      selectFileForDiff: '在左侧点击文件查看差异；勾选复选框不会打开差异。',
+      diffSourceLabel: '差异来源',
+      cleanRepo: '无改动',
+      'error.SELECTION_REQUIRED': '请先勾选至少一个文件。',
+      'error.SELECTION_TOO_LARGE': '一次选择的文件过多，请减少选择后重试。',
+      'error.SELECTION_INVALID': '所选文件无效，请刷新后重试。',
+      'error.SELECTION_CONFLICT': '同一路径不能同时选择两种来源，请只保留一种来源。',
+      'error.SELECTION_NOT_ALLOWED': '此文件类型不可选择。',
+      'error.STAGE_SELECTED_FIRST': '所选中有未暂存文件，请先点击「暂存所选」，再提交所选的暂存快照。',
+      'error.LLM_UNAVAILABLE': '当前没有可用的 DSH 默认模型，请检查模型配置或手动填写提交信息。',
+      'error.LLM_TIMEOUT': '生成提交信息超时，请重试或手动填写。',
+      'error.LLM_FAILED': '生成提交信息失败，请重试或手动填写。',
+      'error.LLM_BAD_OUTPUT': '模型未返回可用的单行提交信息，请手动填写或重试。',
+      'error.LLM_INPUT_TOO_LARGE': '所选差异过大，未发送给模型；请减少或改选较小文件，或手动填写。',
+      'error.LLM_NO_USABLE_CHANGES': '所选文件无法安全概括（凭据、二进制、空文件或不支持的类型），未发送给模型。',
+      'error.LLM_WORKFLOW_LOCKED': '存在未完成工作流或冲突，暂不能生成提交信息。',
+      'error.INVALID_LANGUAGE': '当前界面语言不受支持，已取消生成。',
     }
 
     const en = {
@@ -196,8 +245,8 @@ window.__ModuleLoader__.load({
       unstage: 'Unstage',
       resolve: 'Mark resolved',
       groupConflict: 'Conflicts',
-      groupStaged: 'Staged',
-      groupUnstaged: 'Unstaged',
+      groupStaged: 'Staged snapshot',
+      groupUnstaged: 'Unstaged (worktree)',
       groupUntracked: 'Untracked',
       'fileStatus.conflict': 'Conflict',
       'fileStatus.added': 'Added',
@@ -297,7 +346,56 @@ window.__ModuleLoader__.load({
       'workflow.revert': 'a revert',
       'workflow.bisect': 'a bisect',
       'workflow.sequencer': 'a multi-step sequencer',
-      privacyNote: 'All Git reads, diffs and commits are handled locally by the DSH Host and are not sent to an external model.',
+      privacyNote: 'Git reads, diffs, staging and commits run locally through the DSH Host. Only when you click Generate commit message are the selected files’ paths and diffs sent to your configured DSH default model.',
+      repoListLabel: 'Repositories and changes',
+      detailsPaneLabel: 'Diff, commit and history',
+      targetRepo: 'Target repository',
+      selectedCount: '{count} files selected',
+      selectedCountShort: '{count} selected',
+      stageSelected: 'Stage selected',
+      stagingSelected: 'Staging selected…',
+      commitSelected: 'Commit selected',
+      commitSelectedHint: 'Commits only the {count} selected staged files in {name}; unselected staged entries, unstaged edits and working-tree content stay untouched.',
+      commitHintNoSelection: 'Select files on the left first. Only explicitly selected staged snapshots are committed; unselected staged files are preserved.',
+      commitHintNeedStage: '{count} selected files are not staged yet. Click Stage selected first, then commit the selected staged snapshots.',
+      toggleGroup: 'Select or deselect all files in {group}',
+      toggleFile: 'Select {path}',
+      conflictNotSelectable: 'Conflicted files cannot be selected. Resolve and stage them first.',
+      groupSelected: '{selected} of {total} selected in this group',
+      groupCount: '{count} files in this group',
+      selectionSourceStaged: 'Source: staged snapshot in the index, without unstaged working-tree edits.',
+      selectionSourceUnstaged: 'Source: complete working-tree file; selection migrates by path after Stage selected.',
+      selectionSourceUntracked: 'Source: untracked new file.',
+      sourceStaged: 'Staged snapshot',
+      sourceUnstaged: 'Worktree changes',
+      sourceUntracked: 'Untracked file',
+      generateCommitMessage: 'Generate message',
+      generatingCommitMessage: 'Generating…',
+      generatePrivacyNote: 'Generating sends the selected files’ paths and diffs to your DSH default model.',
+      generatePrivacyDetail: 'Only the paths and diffs of checked files in this repository are sent to your configured DSH default model; unchecked files are never read or sent, drafts and workspace or absolute paths are not sent, and nothing is staged or committed automatically. Credential-like files or content that looks like a secret are conservatively skipped.',
+      generateHintNoSelection: 'Select files before generating a commit message.',
+      generateHintWorkflow: 'Resolve conflicts or finish the in-progress workflow before generating a message.',
+      generateHintBusy: 'A write operation is running for this repository; generate again after it finishes.',
+      generateSuccess: 'Generated a draft from {count} selected files. You can edit it freely.',
+      generateSkipped: 'Draft generated; {count} selected files were skipped because they are credential-like, binary, empty or unsupported, and were not sent.',
+      generateDiscarded: 'Selection or draft changed, so the generated result was discarded.',
+      selectFileForDiff: 'Click a file on the left to inspect its diff; checking a checkbox never opens a diff.',
+      diffSourceLabel: 'Diff source',
+      cleanRepo: 'Clean',
+      'error.SELECTION_REQUIRED': 'Select at least one file first.',
+      'error.SELECTION_TOO_LARGE': 'Too many files are selected. Select fewer files and try again.',
+      'error.SELECTION_INVALID': 'The selected file references are invalid. Refresh and try again.',
+      'error.SELECTION_CONFLICT': 'The same path cannot be selected from two sources. Keep only one source.',
+      'error.SELECTION_NOT_ALLOWED': 'This kind of file cannot be selected.',
+      'error.STAGE_SELECTED_FIRST': 'Some selected files are not staged yet. Click Stage selected first, then commit the selected staged snapshots.',
+      'error.LLM_UNAVAILABLE': 'No available DSH default model is configured. Check the model settings or write the commit message manually.',
+      'error.LLM_TIMEOUT': 'Generating the commit message timed out. Retry or write it manually.',
+      'error.LLM_FAILED': 'Could not generate a commit message. Retry or write it manually.',
+      'error.LLM_BAD_OUTPUT': 'The model did not return a usable single-line message. Write one manually or retry.',
+      'error.LLM_INPUT_TOO_LARGE': 'The selected diffs are too large and were not sent. Select fewer or smaller files, or write the message manually.',
+      'error.LLM_NO_USABLE_CHANGES': 'The selected files cannot be safely summarized (credential-like, binary, empty or unsupported) and were not sent to the model.',
+      'error.LLM_WORKFLOW_LOCKED': 'Finish the in-progress workflow or resolve conflicts before generating a message.',
+      'error.INVALID_LANGUAGE': 'The current UI language is not supported, so generation was cancelled.',
     }
 
     class UiError extends Error {
@@ -658,16 +756,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ---- Repository card -----------------------------------------------------
-
-    function CountChip({ tone, label, count, t }) {
-      void t
-      return h('span', { className: 'gm-count gm-count-' + tone + (count > 0 ? ' gm-count-on' : '') },
-        h('span', null, label),
-        h('b', null, String(count)),
-      )
-    }
-
     function BranchSummary({ branch, t }) {
       let name
       if (branch.detached) name = t('branchDetached') + (branch.shortOid ? ' @ ' + branch.shortOid : '')
@@ -699,39 +787,74 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function RepoCard(props) {
+    function SelectionCheckbox({ checked, indeterminate = false, disabled = false, label, title, onChange }) {
+      const ref = useRef(null)
+      useEffect(() => {
+        if (ref.current) ref.current.indeterminate = Boolean(indeterminate) && !checked
+      }, [indeterminate, checked])
+      return h('input', {
+        ref,
+        type: 'checkbox',
+        className: 'gm-check',
+        checked: Boolean(checked),
+        disabled: Boolean(disabled),
+        'aria-label': label,
+        title: title || label,
+        onClick: (event) => event.stopPropagation(),
+        onChange: (event) => onChange(event.target.checked),
+      })
+    }
+
+    function selectionId(group, key) {
+      return group + '\0' + key
+    }
+
+    function selectionSignature(entries) {
+      return (entries || []).map((entry) => selectionId(entry.group, entry.key)).sort().join('|')
+    }
+
+    function effectiveSelection(repo, entries) {
+      if (!repo || !repo.status) return []
+      const selected = entries || []
+      return selected.filter((ref) => repo.status.entries.some((entry) => entry.kind === ref.group && entry.key === ref.key))
+    }
+
+    function entrySourceLabel(t, kind) {
+      return kind === 'staged' ? t('sourceStaged') : kind === 'untracked' ? t('sourceUntracked') : t('sourceUnstaged')
+    }
+
+    function entrySourceNote(t, kind) {
+      return kind === 'staged' ? t('selectionSourceStaged') : kind === 'untracked' ? t('selectionSourceUntracked') : t('selectionSourceUnstaged')
+    }
+
+    function splitDisplayPath(path) {
+      const slash = String(path).lastIndexOf('/')
+      if (slash < 0) return { name: String(path), dir: '' }
+      return { name: String(path).slice(slash + 1), dir: String(path).slice(0, slash) }
+    }
+
+    function RepoNavigatorCard(props) {
       const {
-        repo, expanded, activeTab, t, busyAction, actionError, draft, diffSel, diffStates,
-        logState, logSelected, branchState, onToggle, onTabChange, onDraftChange,
-        onStageEntry, onUnstageEntry, onStageAll, onUnstageAll, onCommit, onToggleDiff,
-        onRefreshLog, onSelectCommit, onSelectCommitFile, onRefreshBranches, onRetryRepo,
+        repo, expanded, active, t, busy, selected, diffSel,
+        onActivate, onToggleExpand, onToggleEntry, onToggleGroup, onToggleDiff, onStageEntry, onUnstageEntry, onRetryRepo,
       } = props
       const status = repo.status
-      const busy = Boolean(busyAction)
-      const headerCounts = status ? status.counts : null
-      let summary
-      if (status) {
-        summary = h(React.Fragment, null,
-          h(BranchSummary, { branch: status.branch, t }),
-          h('span', { className: 'gm-repo-total' }, t('countTotal', { count: status.counts.total })),
-          h('span', { className: 'gm-counts' },
-            h(CountChip, { tone: 'conflict', label: t('countConflict'), count: status.counts.conflicts, t }),
-            h(CountChip, { tone: 'staged', label: t('countStaged'), count: status.counts.staged, t }),
-            h(CountChip, { tone: 'unstaged', label: t('countUnstaged'), count: status.counts.unstaged, t }),
-            h(CountChip, { tone: 'untracked', label: t('countUntracked'), count: status.counts.untracked, t }),
-          ),
-          status.inProgress.length > 0
-            ? h('span', { className: 'gm-chip gm-chip-warn gm-workflow-chip' }, h(LockGlyph), workflowText(t, status.inProgress))
-            : null,
-        )
-      } else {
-        summary = h('span', { className: 'gm-chip gm-chip-error' }, t('readFailed'))
-      }
+      const selectedList = effectiveSelection(repo, selected)
+      const selectedSet = new Set(selectedList.map((ref) => selectionId(ref.group, ref.key)))
+      const groups = status
+        ? [
+          ['conflict', t('groupConflict')],
+          ['staged', t('groupStaged')],
+          ['unstaged', t('groupUnstaged')],
+          ['untracked', t('groupUntracked')],
+        ].map(([kind, label]) => ({ kind, label, entries: status.entries.filter((entry) => entry.kind === kind) }))
+          .filter((group) => group.entries.length > 0)
+        : []
 
       let body = null
       if (expanded) {
         if (repo.error && !status) {
-          body = h('div', { className: 'gm-repo-body' },
+          body = h('div', { className: 'gm-nav-body' },
             h('div', { className: 'gm-repo-error', role: 'alert' },
               h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
               h('span', null, errorText(t, repo.error)),
@@ -739,171 +862,307 @@ window.__ModuleLoader__.load({
             ),
           )
         } else if (status) {
-          const tabs = [
-            ['changes', t('changesTab'), status.counts.total],
-            ['log', t('logTab'), null],
-            ['branches', t('branchesTab'), null],
-          ]
-          body = h('div', { className: 'gm-repo-body' },
-            actionError
-              ? h('div', { className: 'gm-repo-error', role: 'alert' },
-                h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
-                h('span', null, errorText(t, actionError)),
-              )
+          body = h('div', { className: 'gm-nav-body' },
+            groups.length === 0
+              ? h('p', { className: 'gm-empty-inline' }, t('noChanges'))
+              : groups.map((group) => {
+                const selectedInGroup = group.entries.filter((entry) => selectedSet.has(selectionId(group.kind, entry.key))).length
+                const allSelected = group.entries.length > 0 && selectedInGroup === group.entries.length
+                const conflictGroup = group.kind === 'conflict'
+                return h('div', { key: group.kind, className: 'gm-file-group', 'data-group': group.kind },
+                  h('div', { className: 'gm-group-head' },
+                    h(SelectionCheckbox, {
+                      checked: allSelected,
+                      indeterminate: selectedInGroup > 0 && !allSelected,
+                      disabled: conflictGroup || busy || group.entries.length === 0,
+                      label: t('toggleGroup', { group: group.label }),
+                      title: conflictGroup ? t('conflictNotSelectable') : t('toggleGroup', { group: group.label }),
+                      onChange: () => onToggleGroup(group.kind),
+                    }),
+                    h('span', { className: 'gm-group-dot gm-group-dot-' + group.kind, 'aria-hidden': 'true' }),
+                    h('span', { className: 'gm-group-title' }, group.label),
+                    h('span', {
+                      className: 'gm-group-count',
+                      title: t('groupSelected', { selected: selectedInGroup, total: group.entries.length }),
+                    }, selectedInGroup > 0 ? selectedInGroup + '/' + group.entries.length : String(group.entries.length)),
+                  ),
+                  group.entries.map((entry) => {
+                    const checked = selectedSet.has(selectionId(group.kind, entry.key))
+                    const rowSelected = Boolean(diffSel && diffSel.group === group.kind && diffSel.key === entry.key)
+                    const actionLabel = group.kind === 'staged' ? t('unstage') : conflictGroup ? t('resolve') : t('stage')
+                    const action = group.kind === 'staged'
+                      ? () => onUnstageEntry(group.kind, entry.key)
+                      : () => onStageEntry(group.kind, entry.key)
+                    const sourceNote = entrySourceNote(t, group.kind)
+                    const displayPath = splitDisplayPath(entry.path)
+                    const fullTitle = entry.oldPath ? entry.path + ' ← ' + entry.oldPath : entry.path
+                    return h('div', { key: entry.key, className: 'gm-file-wrap' },
+                      h('div', { className: 'gm-file-row gm-nav-file' + (rowSelected ? ' gm-file-selected' : '') + (checked ? ' gm-file-checked' : '') },
+                        h(SelectionCheckbox, {
+                          checked,
+                          disabled: conflictGroup || busy,
+                          label: t('toggleFile', { path: entry.path }),
+                          title: conflictGroup ? t('conflictNotSelectable') : sourceNote,
+                          onChange: () => onToggleEntry(group.kind, entry),
+                        }),
+                        h('button', {
+                          type: 'button',
+                          className: 'gm-file-main',
+                          'aria-current': rowSelected ? 'true' : undefined,
+                          onClick: () => { onActivate(); onToggleDiff(group.kind, entry) },
+                          title: fullTitle,
+                        },
+                        h('span', { className: 'gm-status gm-status-' + statusKey(entry), title: entry.status }, statusLabel(t, entry)),
+                        h('span', { className: 'gm-file-name' }, displayPath.name),
+                        displayPath.dir ? h('span', { className: 'gm-file-dir', title: displayPath.dir }, displayPath.dir) : null,
+                        ),
+                        h('button', {
+                          type: 'button', className: 'gm-btn gm-btn-sm gm-file-action', disabled: busy,
+                          onClick: action, title: actionLabel + ': ' + entry.path,
+                        }, actionLabel),
+                      ),
+                    )
+                  }),
+                )
+              }),
+          )
+        }
+      }
+
+      return h('section', {
+        className: 'gm-repo-card gm-nav-repo' + (expanded ? ' gm-repo-expanded' : '') + (active ? ' gm-nav-active' : ''),
+        'data-repo': repo.name,
+        'data-active': active ? 'true' : 'false',
+      },
+      h('button', {
+        type: 'button',
+        className: 'gm-repo-head gm-nav-head',
+        'aria-expanded': expanded,
+        'aria-controls': 'gm-repo-body-' + repo.id,
+        'aria-current': active ? 'true' : undefined,
+        onClick: () => { onActivate(); onToggleExpand() },
+      },
+      h('span', { className: 'gm-nav-chevron-hit' }, h(Chevron, { open: expanded })),
+      h('span', { className: 'gm-repo-name', title: repo.name }, repo.name),
+      status ? h(BranchSummary, { branch: status.branch, t }) : h('span', { className: 'gm-chip gm-chip-error' }, t('readFailed')),
+      h('span', { className: 'gm-nav-meta' },
+        status
+          ? h(React.Fragment, null,
+            status.counts.conflicts > 0
+              ? h('span', { className: 'gm-nav-chip gm-nav-chip-conflict' }, t('countConflict') + ' ' + status.counts.conflicts)
               : null,
-            h('div', { className: 'gm-tabs', role: 'tablist', 'aria-label': repo.name },
+            status.counts.total > 0
+              ? h('span', { className: 'gm-nav-total' }, t('countTotal', { count: status.counts.total }))
+              : h('span', { className: 'gm-nav-clean' }, t('cleanRepo')),
+            selectedList.length > 0
+              ? h('span', { className: 'gm-nav-chip gm-nav-chip-selected' }, t('selectedCountShort', { count: selectedList.length }))
+              : null,
+          )
+          : null,
+      ),
+      ),
+      h('div', { id: 'gm-repo-body-' + repo.id, hidden: !expanded }, body),
+      )
+    }
+
+    function CommitComposer(props) {
+      const {
+        repo, status, t, busy, busyAction, draft, selected, generation,
+        onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+      } = props
+      const selectedEntries = selected
+        .map((ref) => status.entries.find((entry) => entry.kind === ref.group && entry.key === ref.key))
+        .filter(Boolean)
+      const selectedCount = selectedEntries.length
+      const selectedUnstaged = selectedEntries.filter((entry) => entry.kind !== 'staged').length
+      const selectedStaged = selectedEntries.filter((entry) => entry.kind === 'staged').length
+      const workflowLocked = status.inProgress.length > 0
+      const conflicts = status.counts.conflicts > 0
+      const generating = Boolean(generation && generation.loading)
+      const generationError = generation && generation.error
+      const generationInfo = generation && generation.info
+      const commitBlocked = busy || workflowLocked || conflicts || selectedCount === 0 || selectedUnstaged > 0 || draft.trim() === ''
+      const stageSelectedDisabled = busy || selectedUnstaged === 0
+      const generateBlocked = busy || generating || workflowLocked || conflicts || selectedCount === 0
+      let commitHint
+      if (workflowLocked) commitHint = t('commitHintWorkflow', { operations: workflowText(t, status.inProgress) })
+      else if (conflicts) commitHint = t('commitHintConflicts')
+      else if (busy) commitHint = t('commitHintBusy')
+      else if (selectedCount === 0) commitHint = t('commitHintNoSelection')
+      else if (selectedUnstaged > 0) commitHint = t('commitHintNeedStage', { count: selectedUnstaged })
+      else if (draft.trim() === '') commitHint = t('commitHintMessage')
+      else commitHint = t('commitSelectedHint', { name: repo.name, count: selectedStaged })
+
+      let generationHint = null
+      let generationErrorText = null
+      if (generationError) generationErrorText = errorText(t, generationError)
+      else if (generationInfo) generationHint = t(generationInfo.key, generationInfo.params || {})
+      else if (workflowLocked || conflicts) generationHint = t('generateHintWorkflow')
+      else if (selectedCount === 0) generationHint = t('generateHintNoSelection')
+      else if (busy) generationHint = t('generateHintBusy')
+
+      const textareaId = 'gm-commit-' + repo.id
+      const noteId = 'gm-generate-note-' + repo.id
+      return h('div', { className: 'gm-commit gm-composer' },
+        h('div', { className: 'gm-compose-head' },
+          h('div', { className: 'gm-compose-title' },
+            h('label', { className: 'gm-commit-label', htmlFor: textareaId }, t('commitLabel')),
+            h('span', { className: 'gm-selected-pill' }, t('selectedCount', { count: selectedCount })),
+          ),
+          h('button', {
+            type: 'button',
+            className: 'gm-btn gm-btn-sm gm-generate-btn',
+            disabled: generateBlocked,
+            onClick: onGenerate,
+            'aria-describedby': noteId,
+            title: generateBlocked ? (generationHint || t('generateHintNoSelection')) : t('generatePrivacyDetail'),
+          },
+          generating ? h('span', { className: 'gm-loading-dot', 'aria-hidden': 'true' }) : null,
+          generating ? t('generatingCommitMessage') : t('generateCommitMessage'),
+          ),
+        ),
+        h('p', { id: noteId, className: 'gm-generate-note', title: t('generatePrivacyDetail') }, t('generatePrivacyNote')),
+        h('textarea', {
+          id: textareaId,
+          className: 'gm-textarea gm-compose-textarea',
+          rows: 2,
+          value: draft,
+          disabled: Boolean(busyAction === 'commit'),
+          placeholder: t('commitPlaceholder'),
+          'aria-describedby': noteId,
+          onChange: (event) => onDraftChange(event.target.value),
+        }),
+        generationErrorText
+          ? h('p', { className: 'gm-generate-status gm-generate-error', role: 'alert' }, generationErrorText)
+          : generationHint
+            ? h('p', { className: 'gm-generate-status', role: 'status' }, generationHint)
+            : null,
+        h('div', { className: 'gm-compose-actions' },
+          h('div', { className: 'gm-compose-secondary' },
+            h('button', {
+              type: 'button', className: 'gm-btn gm-btn-sm gm-stage-selected',
+              disabled: stageSelectedDisabled,
+              onClick: onStageSelected,
+              title: selectedUnstaged > 0 ? t('selectionSourceUnstaged') : t('generateHintNoSelection'),
+            }, busyAction === 'stageSelected' ? t('stagingSelected') : t('stageSelected') + (selectedUnstaged > 0 ? ' (' + selectedUnstaged + ')' : '')),
+            h('button', {
+              type: 'button', className: 'gm-btn gm-btn-sm',
+              disabled: busy || status.counts.unstaged + status.counts.untracked === 0,
+              onClick: onStageAll,
+            }, t('stageAll')),
+            h('button', {
+              type: 'button', className: 'gm-btn gm-btn-sm',
+              disabled: busy || status.counts.staged === 0,
+              onClick: onUnstageAll,
+            }, t('unstageAll')),
+          ),
+          h('button', {
+            type: 'button', className: 'gm-btn gm-btn-primary gm-commit-btn',
+            disabled: commitBlocked, onClick: onCommit,
+            title: commitBlocked ? commitHint : t('commitSelected'),
+          }, busyAction === 'commit' ? t('committing') : t('commitSelected') + (selectedCount > 0 ? ' (' + selectedCount + ')' : '')),
+        ),
+        h('p', { className: 'gm-commit-hint' }, commitHint),
+      )
+    }
+
+    function ChangeDetail(props) {
+      const {
+        repo, status, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
+        onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+      } = props
+      const diffEntry = diffSel
+        ? status.entries.find((entry) => entry.kind === diffSel.group && entry.key === diffSel.key)
+        : null
+      const diffKey = diffEntry ? repo.id + '\0' + diffEntry.kind + '\0' + diffEntry.key : null
+      return h('div', { className: 'gm-change-detail' },
+        h('div', { className: 'gm-diff-area' },
+          diffEntry
+            ? h(React.Fragment, null,
+              h('div', { className: 'gm-diff-current-head' },
+                h('span', { className: 'gm-detail-section-label' }, t('diffLabel')),
+                h('span', { className: 'gm-status gm-status-' + statusKey(diffEntry), title: diffEntry.status }, statusLabel(t, diffEntry)),
+                h('span', { className: 'gm-diff-current-path' }, diffEntry.path),
+                diffEntry.oldPath ? h('span', { className: 'gm-file-old' }, '← ' + diffEntry.oldPath) : null,
+                h('span', { className: 'gm-source-chip', title: t('diffSourceLabel') }, entrySourceLabel(t, diffEntry.kind)),
+              ),
+              h(DiffView, { state: diffStates[diffKey], t }),
+            )
+            : h('div', { className: 'gm-detail-placeholder' },
+              h('span', { className: 'gm-detail-section-label' }, t('diffLabel')),
+              h('p', null, t('selectFileForDiff')),
+            ),
+        ),
+        h(CommitComposer, {
+          repo, status, t, busy, busyAction, draft, selected, generation,
+          onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+        }),
+      )
+    }
+
+    function WorkbenchDetail(props) {
+      const {
+        repo, activeTab, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
+        logState, logSelected, branchState,
+        detailRef, actionError,
+        onTabChange, onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+        onRefreshLog, onSelectCommit, onSelectCommitFile, onRefreshBranches, onRetryRepo,
+      } = props
+      const status = repo.status
+      const tabs = status
+        ? [['changes', t('changesTab'), status.counts.total], ['log', t('logTab'), null], ['branches', t('branchesTab'), null]]
+        : []
+      let body = null
+      if (repo.error && !status) {
+        body = h('div', { className: 'gm-repo-error gm-detail-error', role: 'alert' },
+          h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
+          h('span', null, errorText(t, repo.error)),
+          h('button', { type: 'button', className: 'gm-btn gm-btn-sm', onClick: onRetryRepo }, t('retry')),
+        )
+      } else if (status) {
+        if (activeTab === 'log') {
+          body = h(LogTab, { repo, t, logState, selected: logSelected, onRefreshLog, onSelectCommit, onSelectCommitFile })
+        } else if (activeTab === 'branches') {
+          body = h(BranchesTab, { repo, t, branchState, onRefreshBranches })
+        } else {
+          body = h(ChangeDetail, {
+            repo, status, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
+            onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+          })
+        }
+      }
+      return h('section', { ref: detailRef, className: 'gm-detail-pane', 'data-active-repo': repo.name, 'aria-label': t('detailsPaneLabel') },
+        h('div', { className: 'gm-detail-head' },
+          h('div', { className: 'gm-detail-title' },
+            h('span', { className: 'gm-detail-eyebrow' }, t('targetRepo')),
+            h('span', { className: 'gm-detail-repo-name', title: repo.name }, repo.name),
+            status ? h(BranchSummary, { branch: status.branch, t }) : null,
+            status && status.inProgress.length > 0
+              ? h('span', { className: 'gm-nav-chip gm-nav-chip-conflict', title: t('commitHintWorkflow', { operations: workflowText(t, status.inProgress) }) }, h(LockGlyph), workflowText(t, status.inProgress))
+              : null,
+          ),
+          status
+            ? h('div', { className: 'gm-tabs gm-detail-tabs', role: 'tablist', 'aria-label': repo.name },
               tabs.map(([key, label, count]) => h('button', {
                 key,
                 type: 'button',
                 role: 'tab',
                 id: 'gm-tab-' + repo.id + '-' + key,
                 'aria-selected': activeTab === key,
-                'aria-controls': 'gm-panel-' + repo.id,
+                'aria-controls': 'gm-detail-panel-' + repo.id,
                 className: 'gm-tab' + (activeTab === key ? ' gm-tab-active' : ''),
                 onClick: () => onTabChange(key),
               }, label, count !== null ? h('span', { className: 'gm-tab-count' }, String(count)) : null)),
-            ),
-            h('div', { className: 'gm-repo-panel', id: 'gm-panel-' + repo.id, role: 'tabpanel', 'aria-labelledby': 'gm-tab-' + repo.id + '-' + activeTab },
-              activeTab === 'changes'
-                ? h(ChangesTab, {
-                  repo, status, t, busy, busyAction, draft, diffSel, diffStates,
-                  onDraftChange, onStageEntry, onUnstageEntry, onStageAll, onUnstageAll, onCommit, onToggleDiff,
-                })
-                : activeTab === 'log'
-                  ? h(LogTab, {
-                    repo, t, logState, selected: logSelected, onRefreshLog, onSelectCommit, onSelectCommitFile,
-                  })
-                  : h(BranchesTab, { repo, t, branchState, onRefreshBranches }),
-            ),
-          )
-        }
-      }
-
-      return h('section', { className: 'gm-repo-card' + (expanded ? ' gm-repo-expanded' : ''), 'data-repo': repo.name },
-        h('button', {
-          type: 'button',
-          className: 'gm-repo-head',
-          'aria-expanded': expanded,
-          'aria-controls': 'gm-repo-body-' + repo.id,
-          onClick: onToggle,
-        },
-        h(Chevron, { open: expanded }),
-        h('span', { className: 'gm-repo-name', title: repo.relativePath === '.' ? repo.name : repo.relativePath }, repo.name),
-        summary,
-        ),
-        h('div', { id: 'gm-repo-body-' + repo.id, hidden: !expanded }, body),
-      )
-    }
-
-    function ChangesTab(props) {
-      const {
-        repo, status, t, busy, busyAction, draft, diffSel, diffStates,
-        onDraftChange, onStageEntry, onUnstageEntry, onStageAll, onUnstageAll, onCommit, onToggleDiff,
-      } = props
-      const counts = status.counts
-      const groups = [
-        ['conflict', t('groupConflict')],
-        ['staged', t('groupStaged')],
-        ['unstaged', t('groupUnstaged')],
-        ['untracked', t('groupUntracked')],
-      ].map(([kind, label]) => ({ kind, label, entries: status.entries.filter((entry) => entry.kind === kind) }))
-      .filter((group) => group.entries.length > 0)
-      const workflowLocked = status.inProgress.length > 0
-      const commitBlocked = busy || workflowLocked || counts.conflicts > 0 || counts.staged === 0 || draft.trim() === ''
-      let hint
-      if (workflowLocked) hint = t('commitHintWorkflow', { operations: workflowText(t, status.inProgress) })
-      else if (counts.conflicts > 0) hint = t('commitHintConflicts')
-      else if (busy) hint = t('commitHintBusy')
-      else if (counts.staged === 0) hint = t('commitHintNone')
-      else if (draft.trim() === '') hint = t('commitHintMessage')
-      else hint = t('commitHint', { name: repo.name, count: counts.staged })
-
-      return h('div', { className: 'gm-changes' },
-        h('div', { className: 'gm-changes-toolbar' },
-          h('span', { className: 'gm-changes-summary' }, t('countTotal', { count: counts.total })),
-          h('span', { className: 'gm-toolbar-actions' },
-            h('button', {
-              type: 'button', className: 'gm-btn gm-btn-sm',
-              disabled: busy || counts.unstaged + counts.untracked === 0,
-              onClick: onStageAll,
-            }, t('stageAll')),
-            h('button', {
-              type: 'button', className: 'gm-btn gm-btn-sm',
-              disabled: busy || counts.staged === 0,
-              onClick: onUnstageAll,
-            }, t('unstageAll')),
-          ),
-        ),
-        workflowLocked
-          ? h('div', { className: 'gm-workflow-banner', role: 'status' },
-            h(LockGlyph),
-            h('span', null, t('commitHintWorkflow', { operations: workflowText(t, status.inProgress) })),
-          )
-          : null,
-        !workflowLocked && counts.conflicts > 0
-          ? h('div', { className: 'gm-workflow-banner gm-conflict-banner', role: 'status' },
-            h(LockGlyph),
-            h('span', null, t('commitHintConflicts')),
-          )
-          : null,
-        groups.length === 0 && !workflowLocked
-          ? h('div', { className: 'gm-empty-inline' }, t('noChanges'))
-          : null,
-        groups.map((group) => h('div', { key: group.kind, className: 'gm-file-group' },
-          h('div', { className: 'gm-group-head' },
-            h('span', { className: 'gm-group-dot gm-group-dot-' + group.kind, 'aria-hidden': 'true' }),
-            h('span', { className: 'gm-group-title' }, group.label),
-            h('span', { className: 'gm-group-count' }, String(group.entries.length)),
-          ),
-          group.entries.map((entry) => {
-            const selected = Boolean(diffSel && diffSel.group === group.kind && diffSel.key === entry.key)
-            const diffKey = repo.id + '\0' + group.kind + '\0' + entry.key
-            const actionLabel = group.kind === 'staged' ? t('unstage') : group.kind === 'conflict' ? t('resolve') : t('stage')
-            const action = group.kind === 'staged'
-              ? () => onUnstageEntry(group.kind, entry.key)
-              : () => onStageEntry(group.kind, entry.key)
-            return h('div', { key: entry.key, className: 'gm-file-wrap' },
-              h('div', { className: 'gm-file-row' + (selected ? ' gm-file-selected' : '') },
-                h('button', {
-                  type: 'button',
-                  className: 'gm-file-main',
-                  'aria-expanded': selected,
-                  onClick: () => onToggleDiff(group.kind, entry),
-                  title: entry.path,
-                },
-                h('span', { className: 'gm-status gm-status-' + statusKey(entry), title: entry.status }, statusLabel(t, entry)),
-                h('span', { className: 'gm-file-path' }, entry.path),
-                entry.oldPath ? h('span', { className: 'gm-file-old', title: entry.oldPath }, '← ' + entry.oldPath) : null,
-                h(Chevron, { open: selected }),
-                ),
-                h('button', {
-                  type: 'button', className: 'gm-btn gm-btn-sm gm-file-action', disabled: busy,
-                  onClick: action, title: actionLabel + ': ' + entry.path,
-                }, actionLabel),
-              ),
-              selected ? h(DiffView, { state: diffStates[diffKey], t }) : null,
             )
-          }),
-        )),
-        h('div', { className: 'gm-commit' },
-          h('label', { className: 'gm-commit-label', htmlFor: 'gm-commit-' + repo.id }, t('commitLabel')),
-          h('textarea', {
-            id: 'gm-commit-' + repo.id,
-            className: 'gm-textarea',
-            rows: 2,
-            value: draft,
-            disabled: Boolean(busyAction === 'commit'),
-            placeholder: t('commitPlaceholder'),
-            onChange: (event) => onDraftChange(event.target.value),
-          }),
-          h('div', { className: 'gm-commit-footer' },
-            h('p', { className: 'gm-commit-hint' }, hint),
-            h('button', {
-              type: 'button', className: 'gm-btn gm-btn-primary', disabled: commitBlocked, onClick: onCommit,
-              title: commitBlocked ? hint : t('commit'),
-            }, busyAction === 'commit' ? t('committing') : t('commit')),
-          ),
+            : null,
         ),
+        h('div', { className: 'gm-detail-body', id: 'gm-detail-panel-' + repo.id, role: 'tabpanel', 'aria-labelledby': 'gm-tab-' + repo.id + '-' + (activeTab || 'changes') }, body),
+        actionError
+          ? h('div', { className: 'gm-repo-error gm-detail-error', role: 'alert' },
+            h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
+            h('span', null, errorText(t, actionError)),
+          )
+          : null,
       )
     }
 
@@ -1126,6 +1385,9 @@ window.__ModuleLoader__.load({
       const [expanded, setExpanded] = useState(() => new Set())
       const [tabByRepo, setTabByRepo] = useState({})
       const [drafts, setDrafts] = useState({})
+      const [activeRepoId, setActiveRepoId] = useState(null)
+      const [selectionByRepo, setSelectionByRepo] = useState({})
+      const [generationByRepo, setGenerationByRepo] = useState({})
       const [busyRepo, setBusyRepo] = useState({})
       const [actionErrors, setActionErrors] = useState({})
       const [diffSel, setDiffSel] = useState({})
@@ -1136,6 +1398,7 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState(null)
 
       const busyRef = useRef(new Set())
+      const detailRef = useRef(null)
       const scanSeqRef = useRef(0)
       const scanAbortRef = useRef(null)
       const autoExpandedRef = useRef(false)
@@ -1145,10 +1408,64 @@ window.__ModuleLoader__.load({
       const detailSeqRef = useRef({})
       const fileSeqRef = useRef({})
       const branchSeqRef = useRef({})
+      const genSeqRef = useRef({})
+      const generatingRef = useRef(new Set())
+      const draftsRef = useRef({})
+      const selectionRef = useRef({})
       const selectedWorkspaceRef = useRef(selectedWorkspaceId)
       const tRef = useRef(t)
       selectedWorkspaceRef.current = selectedWorkspaceId
       tRef.current = t
+
+      const updateDraft = useCallback((repoId, value) => {
+        const next = { ...draftsRef.current, [repoId]: value }
+        draftsRef.current = next
+        setDrafts(next)
+      }, [])
+
+      const updateSelectionMap = useCallback((updater) => {
+        const next = updater(selectionRef.current)
+        selectionRef.current = next
+        setSelectionByRepo(next)
+      }, [])
+
+      const setRepoSelection = useCallback((repoId, entries) => {
+        updateSelectionMap((previous) => {
+          const next = { ...previous }
+          if (!entries || entries.length === 0) delete next[repoId]
+          else next[repoId] = entries
+          return next
+        })
+      }, [updateSelectionMap])
+
+      const clearSelections = useCallback(() => {
+        updateSelectionMap(() => ({}))
+      }, [updateSelectionMap])
+
+      const clearGeneration = useCallback(() => {
+        for (const repoId of Object.keys(genSeqRef.current)) genSeqRef.current[repoId] += 1
+        generatingRef.current.clear()
+        setGenerationByRepo({})
+      }, [])
+
+      const reconcileSelections = useCallback((data) => {
+        const previous = selectionRef.current
+        const next = {}
+        let changed = false
+        for (const [repoId, refs] of Object.entries(previous)) {
+          const repo = data.repositories.find((candidate) => candidate.id === repoId)
+          if (!repo || !repo.status) {
+            if (refs.length > 0) changed = true
+            continue
+          }
+          const kept = refs.filter((ref) => repo.status.entries.some((entry) => entry.kind === ref.group && entry.key === ref.key))
+          if (kept.length !== refs.length) changed = true
+          if (kept.length > 0) next[repoId] = kept
+        }
+        if (changed || Object.keys(next).length !== Object.keys(previous).length) {
+          updateSelectionMap(() => next)
+        }
+      }, [updateSelectionMap])
 
       const clearAllDerived = useCallback(() => {
         setActionErrors({})
@@ -1219,6 +1536,12 @@ window.__ModuleLoader__.load({
           const data = await request({ action: 'scan', workspaceId, fresh: Boolean(fresh) }, controller.signal)
           if (seq !== scanSeqRef.current) return
           if (mutationAtStart !== mutationSeqRef.current) return
+          reconcileSelections(data)
+          setActiveRepoId((previous) => {
+            if (previous && data.repositories.some((repo) => repo.id === previous)) return previous
+            const preferred = data.repositories.find((repo) => repo.status && repo.status.counts.total > 0) || data.repositories[0]
+            return preferred ? preferred.id : null
+          })
           setScan(data)
           if (autoExpand && !autoExpandedRef.current) {
             autoExpandedRef.current = true
@@ -1232,7 +1555,7 @@ window.__ModuleLoader__.load({
         } finally {
           if (seq === scanSeqRef.current) setScanLoading(false)
         }
-      }, [])
+      }, [reconcileSelections])
 
       useEffect(() => {
         if (!selectedWorkspaceId) {
@@ -1249,12 +1572,17 @@ window.__ModuleLoader__.load({
         setNotice(null)
         setScan(null)
         setScanError(null)
+        setActiveRepoId(null)
+        draftsRef.current = {}
+        setDrafts({})
+        clearSelections()
+        clearGeneration()
         clearAllDerived()
         loadWorkspace(selectedWorkspaceId, false, true)
         return () => {
           if (scanAbortRef.current) scanAbortRef.current.abort()
         }
-      }, [selectedWorkspaceId, loadWorkspace, clearAllDerived])
+      }, [selectedWorkspaceId, loadWorkspace, clearAllDerived, clearSelections, clearGeneration])
 
       function handleWorkspaceChange(workspaceId) {
         if (!workspaceId || workspaceId === selectedWorkspaceId) return
@@ -1274,6 +1602,22 @@ window.__ModuleLoader__.load({
         await loadWorkspace(workspaceId, true, false)
       }
 
+      function handleOpenFile(repo, group, entry) {
+        const previous = diffSel[repo.id]
+        const closing = Boolean(previous && previous.group === group && previous.key === entry.key)
+        setActiveRepoId(repo.id)
+        setTabByRepo((current) => current[repo.id] === 'changes' ? current : { ...current, [repo.id]: 'changes' })
+        toggleDiff(repo, group, entry)
+        if (!closing && typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+            window.matchMedia('(max-width: 1039px)').matches) {
+          window.requestAnimationFrame(() => {
+            if (!detailRef.current || typeof detailRef.current.scrollIntoView !== 'function') return
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            detailRef.current.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+          })
+        }
+      }
+
       const currentScan = scan && scan.workspace && scan.workspace.id === selectedWorkspaceId ? scan : null
       const repositories = currentScan ? currentScan.repositories : []
       const query = filter.trim().toLowerCase()
@@ -1281,7 +1625,14 @@ window.__ModuleLoader__.load({
         if (!query) return repositories
         return repositories.filter((repo) => repoSearchText(repo).includes(query))
       }, [repositories, query])
+      useEffect(() => {
+        if (visibleRepos.length === 0) return
+        if (!activeRepoId || !visibleRepos.some((repo) => repo.id === activeRepoId)) {
+          setActiveRepoId(visibleRepos[0].id)
+        }
+      }, [visibleRepos, activeRepoId])
       const changedCount = repositories.filter((repo) => repo.error || (repo.status && repo.status.counts.total > 0)).length
+      const activeRepo = visibleRepos.find((repo) => repo.id === activeRepoId) || visibleRepos[0] || null
 
       function handleToggle(repoId) {
         setExpanded((previous) => {
@@ -1293,6 +1644,7 @@ window.__ModuleLoader__.load({
       }
 
       function handleTabChange(repo, tab) {
+        setActiveRepoId(repo.id)
         setTabByRepo((previous) => ({ ...previous, [repo.id]: tab }))
         setExpanded((previous) => {
           if (previous.has(repo.id)) return previous
@@ -1405,6 +1757,7 @@ window.__ModuleLoader__.load({
       async function toggleDiff(repo, group, entry) {
         const workspaceId = selectedWorkspaceRef.current
         if (!workspaceId) return
+        setActiveRepoId(repo.id)
         const currentSelection = diffSel[repo.id]
         if (currentSelection && currentSelection.group === group && currentSelection.key === entry.key) {
           setDiffSel((previous) => omitKey(previous, repo.id))
@@ -1425,14 +1778,19 @@ window.__ModuleLoader__.load({
         }
       }
 
-      async function applyWriteResult(repo, workspaceId, result, { clearDraft = false } = {}) {
+      async function applyWriteResult(repo, workspaceId, result, { clearDraft = false, selectionFor = null } = {}) {
         if (selectedWorkspaceRef.current !== workspaceId) return
         mutationSeqRef.current += 1
         if (clearDraft) {
-          setDrafts((previous) => ({ ...previous, [repo.id]: '' }))
+          updateDraft(repo.id, '')
         }
         if (result.status) {
           const nextView = result.status
+          const previousRefs = selectionRef.current[repo.id] || []
+          const nextRefs = selectionFor
+            ? selectionFor(previousRefs, nextView)
+            : previousRefs.filter((ref) => nextView.status.entries.some((entry) => entry.kind === ref.group && entry.key === ref.key))
+          if (selectionSignature(previousRefs) !== selectionSignature(nextRefs)) setRepoSelection(repo.id, nextRefs)
           setScan((previous) => {
             if (!previous || previous.workspace.id !== workspaceId) return previous
             return { ...previous, repositories: previous.repositories.map((item) => item.id === nextView.id ? nextView : item) }
@@ -1465,7 +1823,10 @@ window.__ModuleLoader__.load({
           const failure = error instanceof UiError ? error : new UiError('INTERNAL', error && error.message)
           setActionErrors((previous) => ({ ...previous, [repo.id]: failure }))
           setNotice({ kind: 'error', text: errorText(tRef.current, failure) })
-          if (['STALE_HEAD', 'STALE_INDEX', 'ENTRY_MISSING', 'TARGET_CHANGED'].includes(failure.code)) {
+          if ([
+            'STALE_HEAD', 'STALE_INDEX', 'ENTRY_MISSING', 'TARGET_CHANGED',
+            'SELECTION_CONFLICT', 'SELECTION_INVALID', 'SELECTION_NOT_ALLOWED', 'STAGE_SELECTED_FIRST',
+          ].includes(failure.code)) {
             clearRepoDerived(repo.id)
             await loadWorkspace(workspaceId, true, false)
           }
@@ -1503,9 +1864,126 @@ window.__ModuleLoader__.load({
         })
       }
 
+      function handleToggleEntry(repo, group, entry) {
+        if (!repo.status || group === 'conflict' || busyRef.current.has(repo.id)) return
+        const current = effectiveSelection(repo, selectionRef.current[repo.id])
+        const id = selectionId(group, entry.key)
+        const already = current.some((ref) => selectionId(ref.group, ref.key) === id)
+        if (already) {
+          setRepoSelection(repo.id, current.filter((ref) => selectionId(ref.group, ref.key) !== id))
+          return
+        }
+        // One source per path: selecting a staged snapshot, worktree row, or
+        // untracked row removes every other selected variant of that path.
+        const next = current.filter((ref) => {
+          const candidate = repo.status.entries.find((item) => item.kind === ref.group && item.key === ref.key)
+          return !candidate || candidate.path !== entry.path
+        })
+        next.push({ group, key: entry.key })
+        setRepoSelection(repo.id, next)
+      }
+
+      function handleToggleGroup(repo, kind) {
+        if (!repo.status || kind === 'conflict' || busyRef.current.has(repo.id)) return
+        const groupEntries = repo.status.entries.filter((entry) => entry.kind === kind)
+        if (groupEntries.length === 0) return
+        const current = effectiveSelection(repo, selectionRef.current[repo.id])
+        const currentIds = new Set(current.map((ref) => selectionId(ref.group, ref.key)))
+        const allSelected = groupEntries.every((entry) => currentIds.has(selectionId(kind, entry.key)))
+        if (allSelected) {
+          const removing = new Set(groupEntries.map((entry) => selectionId(kind, entry.key)))
+          setRepoSelection(repo.id, current.filter((ref) => !removing.has(selectionId(ref.group, ref.key))))
+          return
+        }
+        const groupPaths = new Set(groupEntries.map((entry) => entry.path))
+        const next = current.filter((ref) => {
+          const candidate = repo.status.entries.find((item) => item.kind === ref.group && item.key === ref.key)
+          return !candidate || !groupPaths.has(candidate.path)
+        })
+        for (const entry of groupEntries) next.push({ group: kind, key: entry.key })
+        setRepoSelection(repo.id, next)
+      }
+
+      function handleStageSelected(repo) {
+        if (!repo.status) return
+        const statusBefore = repo.status
+        const selected = effectiveSelection(repo, selectionRef.current[repo.id]).map((ref) => ({ group: ref.group, key: ref.key }))
+        if (selected.length === 0) return
+        return runRepoAction(repo, 'stageSelected', async (target, workspaceId) => {
+          const result = await request({ action: 'stageSelected', workspaceId, repoId: target.id, selected })
+          await applyWriteResult(target, workspaceId, result, {
+            selectionFor: (currentRefs, nextView) => {
+              const migrated = []
+              const seen = new Set()
+              for (const ref of currentRefs) {
+                const entry = statusBefore.entries.find((candidate) => candidate.kind === ref.group && candidate.key === ref.key)
+                if (!entry) continue
+                const staged = nextView.status.entries.find((candidate) => candidate.kind === 'staged' && candidate.path === entry.path)
+                if (!staged) continue
+                const id = selectionId('staged', staged.key)
+                if (seen.has(id)) continue
+                seen.add(id)
+                migrated.push({ group: 'staged', key: staged.key })
+              }
+              return migrated
+            },
+          })
+        })
+      }
+
+      async function handleGenerate(repo) {
+        if (!repo.status || busyRef.current.has(repo.id) || generatingRef.current.has(repo.id)) return
+        const workspaceId = selectedWorkspaceRef.current
+        if (!workspaceId) return
+        const selected = effectiveSelection(repo, selectionRef.current[repo.id]).map((ref) => ({ group: ref.group, key: ref.key }))
+        if (selected.length === 0) return
+        const draftAtStart = draftsRef.current[repo.id] || ''
+        const selectionAtStart = selectionSignature(selected)
+        const seq = (genSeqRef.current[repo.id] ?? 0) + 1
+        genSeqRef.current[repo.id] = seq
+        generatingRef.current.add(repo.id)
+        setGenerationByRepo((previous) => ({ ...previous, [repo.id]: { loading: true, error: null, info: null } }))
+        const language = props.getLanguage ? (props.getLanguage() === 'zh' ? 'zh' : 'en') : 'en'
+        try {
+          const result = await request({ action: 'generateCommitMessage', workspaceId, repoId: repo.id, selected, language })
+          if (seq !== genSeqRef.current[repo.id] || selectedWorkspaceRef.current !== workspaceId) return
+          const draftChanged = (draftsRef.current[repo.id] || '') !== draftAtStart
+          const selectionChanged = selectionSignature(selectionRef.current[repo.id]) !== selectionAtStart
+          if (draftChanged || selectionChanged) {
+            setGenerationByRepo((previous) => ({
+              ...previous,
+              [repo.id]: { loading: false, error: null, info: { key: 'generateDiscarded' } },
+            }))
+            return
+          }
+          updateDraft(repo.id, result.message)
+          setGenerationByRepo((previous) => ({
+            ...previous,
+            [repo.id]: {
+              loading: false,
+              error: null,
+              info: result.skippedCount > 0
+                ? { key: 'generateSkipped', params: { count: result.skippedCount } }
+                : { key: 'generateSuccess', params: { count: result.includedCount } },
+            },
+          }))
+        } catch (error) {
+          if (seq !== genSeqRef.current[repo.id] || selectedWorkspaceRef.current !== workspaceId || (error && error.name === 'AbortError')) return
+          const failure = error instanceof UiError ? error : new UiError('INTERNAL', error && error.message)
+          setGenerationByRepo((previous) => ({
+            ...previous,
+            [repo.id]: { loading: false, error: failure, info: null },
+          }))
+        } finally {
+          if (seq === genSeqRef.current[repo.id]) generatingRef.current.delete(repo.id)
+        }
+      }
+
       function handleCommit(repo) {
-        const draft = drafts[repo.id] || ''
+        const draft = draftsRef.current[repo.id] || ''
         const status = repo.status
+        const selected = effectiveSelection(repo, selectionRef.current[repo.id]).map((ref) => ({ group: ref.group, key: ref.key }))
+        if (!status || selected.length === 0) return
         return runRepoAction(repo, 'commit', async (target, workspaceId) => {
           const result = await request({
             action: 'commit',
@@ -1514,8 +1992,11 @@ window.__ModuleLoader__.load({
             message: draft,
             expectedHead: status.branch.oid,
             expectedSnapshot: status.stagedSnapshot,
+            selected,
           })
-          setDrafts((previous) => ({ ...previous, [target.id]: '' }))
+          updateDraft(target.id, '')
+          setRepoSelection(target.id, [])
+          setGenerationByRepo((previous) => omitKey(previous, target.id))
           if (selectedWorkspaceRef.current !== workspaceId) return
           mutationSeqRef.current += 1
           if (result.status) {
@@ -1547,29 +2028,113 @@ window.__ModuleLoader__.load({
 
       let mainContent
       if (workspaceItems.length === 0) {
-        mainContent = h('div', { className: 'gm-empty-card' },
-          h(GitMosaicMark, { size: 32 }),
+        mainContent = h('div', { className: 'gm-empty-card gm-empty-solo' },
+          h(GitMosaicMark, { size: 24 }),
           h('p', null, t('noWorkspaces')),
         )
+      } else if (currentScan) {
+        if (visibleRepos.length === 0) {
+          mainContent = h('div', { className: 'gm-empty-card' },
+            h('p', null, query ? t('noMatches') : t('noRepos')),
+            query ? null : h('p', { className: 'gm-empty-hint' }, t('noReposHint')),
+          )
+        } else {
+          mainContent = h('div', { className: 'gm-workbench' },
+            h('aside', { className: 'gm-pane-left', 'aria-label': t('repoListLabel') },
+              currentScan.truncated ? h('p', { className: 'gm-log-note' }, t('truncated')) : null,
+              h('div', { className: 'gm-repo-list gm-nav-list' },
+                visibleRepos.map((repo) => h(RepoNavigatorCard, {
+                  key: repo.id,
+                  repo,
+                  expanded: expanded.has(repo.id),
+                  active: activeRepoId === repo.id,
+                  t,
+                  busy: Boolean(busyRepo[repo.id]),
+                  selected: selectionByRepo[repo.id] || [],
+                  diffSel: diffSel[repo.id] || null,
+                  onActivate: () => setActiveRepoId(repo.id),
+                  onToggleExpand: () => handleToggle(repo.id),
+                  onToggleEntry: (group, entry) => handleToggleEntry(repo, group, entry),
+                  onToggleGroup: (kind) => handleToggleGroup(repo, kind),
+                  onToggleDiff: (group, entry) => handleOpenFile(repo, group, entry),
+                  onStageEntry: (group, key) => handleStageEntry(repo, group, key),
+                  onUnstageEntry: (group, key) => handleUnstageEntry(repo, group, key),
+                  onRetryRepo: handleRefresh,
+                })),
+              ),
+            ),
+            activeRepo
+              ? h(WorkbenchDetail, {
+                repo: activeRepo,
+                activeTab: tabByRepo[activeRepo.id] || 'changes',
+                t,
+                busy: Boolean(busyRepo[activeRepo.id]),
+                busyAction: busyRepo[activeRepo.id] || null,
+                draft: drafts[activeRepo.id] || '',
+                diffSel: diffSel[activeRepo.id] || null,
+                diffStates,
+                selected: selectionByRepo[activeRepo.id] || [],
+                generation: generationByRepo[activeRepo.id],
+                logState: logByRepo[activeRepo.id],
+                logSelected: logSelected[activeRepo.id],
+                branchState: branchByRepo[activeRepo.id],
+                detailRef,
+                actionError: actionErrors[activeRepo.id] || null,
+                onTabChange: (tab) => handleTabChange(activeRepo, tab),
+                onDraftChange: (value) => updateDraft(activeRepo.id, value),
+                onGenerate: () => handleGenerate(activeRepo),
+                onStageSelected: () => handleStageSelected(activeRepo),
+                onStageAll: () => handleStageAll(activeRepo),
+                onUnstageAll: () => handleUnstageAll(activeRepo),
+                onCommit: () => handleCommit(activeRepo),
+                onRefreshLog: () => loadLog(activeRepo.id, true),
+                onSelectCommit: (repoId, oid) => selectCommit(repoId, oid),
+                onSelectCommitFile: (repoId, commit, key) => selectCommitFile(repoId, commit, key),
+                onRefreshBranches: () => loadBranches(activeRepo.id, true),
+                onRetryRepo: handleRefresh,
+              })
+              : h('div', { className: 'gm-detail-pane gm-detail-placeholder' }, t('repoListLabel')),
+          )
+        }
+      } else if (scanLoading) {
+        mainContent = h('div', { className: 'gm-empty-card', role: 'status' },
+          h('span', { className: 'gm-loading-dot', 'aria-hidden': 'true' }),
+          h('p', null, t('loading')),
+        )
       } else {
-        mainContent = h(React.Fragment, null,
-          scanError
-            ? h('div', { className: 'gm-banner gm-banner-error', role: 'alert' },
-              h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
-              h('span', { className: 'gm-banner-text' }, errorText(t, scanError)),
-              h('button', { type: 'button', className: 'gm-btn gm-btn-sm', onClick: handleRefresh }, t('retry')),
-            )
-            : null,
-          currentScan
-            ? h(React.Fragment, null,
-              h('div', { className: 'gm-toolbar' },
-                h('div', { className: 'gm-filter-wrap' },
+        mainContent = null
+      }
+
+      return h('div', { className: 'gm-page' },
+        h('style', null, CSS),
+        h('div', { className: 'gm-scroll' },
+          h('div', { className: 'gm-content gm-content-workbench' },
+            h('header', { className: 'gm-topbar' },
+              h('div', { className: 'gm-brand' },
+                h('span', { className: 'gm-logo gm-logo-sm' }, h(GitMosaicMark, { size: 20 })),
+                h('h1', { className: 'gm-topbar-title' }, t('title')),
+              ),
+              h('div', { className: 'gm-topbar-controls' },
+                h('label', { className: 'gm-select-wrap gm-topbar-select' },
+                  h('span', { className: 'gm-field-label gm-sr-only' }, t('workspaceLabel')),
+                  h('select', {
+                    className: 'gm-select gm-topbar-select-input',
+                    value: selectedWorkspaceId || '',
+                    disabled: workspaceItems.length === 0,
+                    'aria-label': t('workspaceLabel'),
+                    onChange: (event) => handleWorkspaceChange(event.target.value),
+                  }, workspaceItems.map((workspace) => h('option', {
+                    key: workspace.workspaceId, value: workspace.workspaceId,
+                  }, workspace.title))),
+                ),
+                h('div', { className: 'gm-filter-wrap gm-topbar-filter' },
                   h('svg', { className: 'gm-search-icon', width: 15, height: 15, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true', focusable: 'false' },
                     h('circle', { cx: 7, cy: 7, r: 4.4, stroke: 'currentColor', strokeWidth: 1.5 }),
                     h('path', { d: 'M 10.4 10.4 L 14 14', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }),
                   ),
                   h('input', {
                     className: 'gm-filter-input', type: 'search', value: filter,
+                    disabled: !currentScan,
                     placeholder: t('filterPlaceholder'), 'aria-label': t('filterLabel'),
                     onChange: (event) => setFilter(event.target.value),
                   }),
@@ -1577,11 +2142,19 @@ window.__ModuleLoader__.load({
                     ? h('button', { type: 'button', className: 'gm-filter-clear', 'aria-label': t('clearFilter'), title: t('clearFilter'), onClick: () => setFilter('') }, '×')
                     : null,
                 ),
-                h('div', { className: 'gm-toolbar-right' },
+                h('button', {
+                  type: 'button', className: 'gm-btn gm-btn-sm gm-btn-refresh',
+                  disabled: !selectedWorkspaceId || scanLoading,
+                  onClick: handleRefresh,
+                  title: activeWorkspace ? activeWorkspace.title : t('refresh'),
+                }, h(RefreshGlyph, { spinning: scanLoading }), scanLoading ? t('refreshing') : t('refresh')),
+                h('div', { className: 'gm-topbar-nav' },
                   h('span', { className: 'gm-summary' },
-                    query
-                      ? t('filteredSummary', { shown: visibleRepos.length, total: repositories.length })
-                      : t('repoSummary', { repos: repositories.length, changed: changedCount }),
+                    currentScan
+                      ? query
+                        ? t('filteredSummary', { shown: visibleRepos.length, total: repositories.length })
+                        : t('repoSummary', { repos: repositories.length, changed: changedCount })
+                      : '',
                   ),
                   h('button', {
                     type: 'button', className: 'gm-btn gm-btn-sm', disabled: visibleRepos.length === 0,
@@ -1592,85 +2165,6 @@ window.__ModuleLoader__.load({
                     onClick: () => setExpanded(new Set()),
                   }, t('collapseAll')),
                 ),
-              ),
-              currentScan.truncated ? h('p', { className: 'gm-log-note' }, t('truncated')) : null,
-              visibleRepos.length === 0
-                ? h('div', { className: 'gm-empty-card' },
-                  h('p', null, query ? t('noMatches') : t('noRepos')),
-                  query ? null : h('p', { className: 'gm-empty-hint' }, t('noReposHint')),
-                )
-                : h('div', { className: 'gm-repo-list' },
-                  visibleRepos.map((repo) => h(RepoCard, {
-                    key: repo.id,
-                    repo,
-                    expanded: expanded.has(repo.id),
-                    activeTab: tabByRepo[repo.id] || 'changes',
-                    t,
-                    busyAction: busyRepo[repo.id] || null,
-                    actionError: actionErrors[repo.id] || null,
-                    draft: drafts[repo.id] || '',
-                    diffSel: diffSel[repo.id] || null,
-                    diffStates,
-                    logState: logByRepo[repo.id],
-                    logSelected: logSelected[repo.id],
-                    branchState: branchByRepo[repo.id],
-                    onToggle: () => handleToggle(repo.id),
-                    onTabChange: (tab) => handleTabChange(repo, tab),
-                    onDraftChange: (value) => setDrafts((previous) => ({ ...previous, [repo.id]: value })),
-                    onStageEntry: (group, key) => handleStageEntry(repo, group, key),
-                    onUnstageEntry: (group, key) => handleUnstageEntry(repo, group, key),
-                    onStageAll: () => handleStageAll(repo),
-                    onUnstageAll: () => handleUnstageAll(repo),
-                    onCommit: () => handleCommit(repo),
-                    onToggleDiff: (group, entry) => toggleDiff(repo, group, entry),
-                    onRefreshLog: () => loadLog(repo.id, true),
-                    onSelectCommit: (repoId, oid) => selectCommit(repoId, oid),
-                    onSelectCommitFile: (repoId, commit, key) => selectCommitFile(repoId, commit, key),
-                    onRefreshBranches: () => loadBranches(repo.id, true),
-                    onRetryRepo: handleRefresh,
-                  })),
-                ),
-            )
-            : scanLoading
-              ? h('div', { className: 'gm-empty-card', role: 'status' },
-                h('span', { className: 'gm-loading-dot', 'aria-hidden': 'true' }),
-                h('p', null, t('loading')),
-              )
-              : null,
-        )
-      }
-
-      return h('div', { className: 'gm-page' },
-        h('style', null, CSS),
-        h('div', { className: 'gm-scroll' },
-          h('div', { className: 'gm-content' },
-            h('header', { className: 'gm-head' },
-              h('div', { className: 'gm-heading' },
-                h('span', { className: 'gm-logo' }, h(GitMosaicMark, { size: 28 })),
-                h('div', { className: 'gm-heading-text' },
-                  h('h1', null, t('title')),
-                  h('p', { className: 'gm-caption' }, t('caption')),
-                ),
-              ),
-              h('div', { className: 'gm-head-controls' },
-                h('label', { className: 'gm-select-wrap' },
-                  h('span', { className: 'gm-field-label' }, t('workspaceLabel')),
-                  h('select', {
-                    className: 'gm-select',
-                    value: selectedWorkspaceId || '',
-                    disabled: workspaceItems.length === 0,
-                    'aria-label': t('workspaceLabel'),
-                    onChange: (event) => handleWorkspaceChange(event.target.value),
-                  }, workspaceItems.map((workspace) => h('option', {
-                    key: workspace.workspaceId, value: workspace.workspaceId,
-                  }, workspace.title + ' — ' + workspace.path))),
-                ),
-                h('button', {
-                  type: 'button', className: 'gm-btn gm-btn-refresh',
-                  disabled: !selectedWorkspaceId || scanLoading,
-                  onClick: handleRefresh,
-                  title: activeWorkspace ? activeWorkspace.title : t('refresh'),
-                }, h(RefreshGlyph, { spinning: scanLoading }), scanLoading ? t('refreshing') : t('refresh')),
               ),
             ),
             notice
@@ -1683,8 +2177,14 @@ window.__ModuleLoader__.load({
                 }, '×'),
               )
               : null,
+            scanError
+              ? h('div', { className: 'gm-banner gm-banner-error', role: 'alert' },
+                h('span', { className: 'gm-info-dot', 'aria-hidden': 'true' }, '!'),
+                h('span', { className: 'gm-banner-text' }, errorText(t, scanError)),
+                h('button', { type: 'button', className: 'gm-btn gm-btn-sm', onClick: handleRefresh }, t('retry')),
+              )
+              : null,
             mainContent,
-            h('p', { className: 'gm-privacy' }, t('privacyNote')),
           ),
         ),
       )
@@ -1724,16 +2224,6 @@ window.__ModuleLoader__.load({
   margin: 0 auto;
   padding: 0 clamp(16px, 3vw, 36px) 40px;
 }
-.gm-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
-  margin-bottom: 2px;
-}
-.gm-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .gm-logo {
   display: inline-flex;
   align-items: center;
@@ -1746,17 +2236,6 @@ window.__ModuleLoader__.load({
   background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-1));
   color: var(--dsw-alias-label-primary);
 }
-.gm-heading-text { min-width: 0; }
-.gm-heading h1 {
-  margin: 0;
-  color: var(--dsw-alias-label-primary);
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
-  letter-spacing: normal;
-}
-.gm-caption { margin: 1px 0 0; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.45; }
-.gm-head-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
 .gm-select-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: min(440px, 72vw); }
 .gm-field-label { color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.25; }
 .gm-select {
@@ -1865,7 +2344,7 @@ window.__ModuleLoader__.load({
   font-weight: 700;
   line-height: 1;
 }
-.gm-banner-error .gm-info-dot, .gm-repo-error .gm-info-dot, .gm-workflow-banner .gm-info-dot { color: inherit; }
+.gm-banner-error .gm-info-dot, .gm-repo-error .gm-info-dot { color: inherit; }
 .gm-banner-error .gm-info-dot, .gm-repo-error .gm-info-dot { color: var(--dsw-alias-state-error-primary); }
 .gm-banner-success .gm-info-dot { color: var(--dsw-alias-state-success-primary); }
 .gm-banner-warning .gm-info-dot { color: var(--dsw-alias-state-warn-primary); }
@@ -1888,7 +2367,6 @@ window.__ModuleLoader__.load({
 }
 .gm-banner-dismiss:hover, .gm-filter-clear:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
 
-.gm-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .gm-filter-wrap { position: relative; display: flex; align-items: center; flex: 1 1 250px; min-width: 0; max-width: 460px; }
 .gm-search-icon { position: absolute; left: 9px; color: var(--dsw-alias-label-secondary); pointer-events: none; }
 .gm-filter-input {
@@ -1907,7 +2385,6 @@ window.__ModuleLoader__.load({
 .gm-filter-input::-webkit-search-cancel-button { display: none; }
 .gm-filter-input:focus { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent); }
 .gm-filter-clear { position: absolute; right: 4px; }
-.gm-toolbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .gm-summary { margin-right: 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.5; }
 
 .gm-repo-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -1970,38 +2447,6 @@ window.__ModuleLoader__.load({
 .gm-branch svg { flex: none; }
 .gm-branch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-branch-upstream { color: var(--dsw-alias-label-secondary); font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.5; white-space: nowrap; }
-.gm-repo-total { color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5; }
-.gm-counts { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: auto; }
-.gm-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 1.5;
-  opacity: 0.62;
-  white-space: nowrap;
-}
-.gm-count b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.gm-count-on { opacity: 1; border-color: var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
-.gm-count-conflict.gm-count-on {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 32%, var(--dsw-alias-border-l1));
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 9%, var(--dsw-alias-bg-layer-2));
-  color: var(--dsw-alias-state-error-primary);
-}
-.gm-count-staged.gm-count-on {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 32%, var(--dsw-alias-border-l1));
-  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 9%, var(--dsw-alias-bg-layer-2));
-  color: var(--dsw-alias-state-success-primary);
-}
-.gm-count-unstaged.gm-count-on {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 32%, var(--dsw-alias-border-l1));
-  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 9%, var(--dsw-alias-bg-layer-2));
-  color: var(--dsw-alias-state-warn-primary);
-}
 .gm-chip {
   display: inline-flex;
   align-items: center;
@@ -2030,7 +2475,6 @@ window.__ModuleLoader__.load({
   background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, var(--dsw-alias-bg-layer-2));
   color: var(--dsw-alias-brand-primary);
 }
-.gm-repo-body { display: flex; flex-direction: column; min-width: 0; padding: 0 12px 12px; }
 .gm-repo-error {
   display: flex;
   align-items: flex-start;
@@ -2047,7 +2491,6 @@ window.__ModuleLoader__.load({
   overflow-wrap: anywhere;
 }
 .gm-repo-error > span:nth-child(2) { flex: 1 1 200px; min-width: 0; }
-.gm-repo-body > .gm-repo-error + .gm-tabs { margin-top: 6px; }
 .gm-tabs {
   display: flex;
   gap: 2px;
@@ -2085,31 +2528,6 @@ window.__ModuleLoader__.load({
   font-weight: 400;
 }
 .gm-tab-active .gm-tab-count { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, var(--dsw-alias-bg-layer-2)); color: var(--dsw-alias-brand-primary); }
-.gm-repo-panel { min-width: 0; padding-top: 10px; }
-
-.gm-changes-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
-.gm-changes-summary { color: var(--dsw-alias-label-secondary); font-size: 12px; }
-.gm-toolbar-actions { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.gm-workflow-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin-bottom: 8px;
-  padding: 7px 9px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 32%, var(--dsw-alias-border-l1));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 8%, var(--dsw-alias-bg-layer-1));
-  color: var(--dsw-alias-label-primary);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.gm-workflow-banner svg { flex: none; margin-top: 2px; color: var(--dsw-alias-state-warn-primary); }
-.gm-conflict-banner {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 32%, var(--dsw-alias-border-l1));
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 7%, var(--dsw-alias-bg-layer-1));
-}
-.gm-conflict-banner svg { color: var(--dsw-alias-state-error-primary); }
 .gm-empty-inline { padding: 6px 2px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.55; }
 .gm-file-group { margin-bottom: 7px; }
 .gm-group-head { display: flex; align-items: center; gap: 6px; padding: 4px 2px 3px; color: var(--dsw-alias-label-secondary); font-size: 11.5px; font-weight: 500; line-height: 1.45; }
@@ -2229,7 +2647,6 @@ window.__ModuleLoader__.load({
 }
 .gm-textarea:focus { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent); }
 .gm-textarea:disabled { opacity: 0.6; }
-.gm-commit-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .gm-commit-hint { flex: 1 1 220px; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }
 
 .gm-log, .gm-branches-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -2363,32 +2780,22 @@ window.__ModuleLoader__.load({
 }
 .gm-empty-card p { margin: 0; }
 .gm-empty-hint { max-width: 560px; font-size: 11.5px; opacity: 0.9; }
-.gm-privacy { margin: 6px 2px 0; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.55; text-align: center; opacity: 0.86; }
 
 @media (min-width: 1020px) {
   .gm-log-layout { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); }
 }
 @media (max-width: 720px) {
   .gm-content { gap: 10px; padding-inline: 14px; }
-  .gm-head { align-items: flex-start; gap: 10px; padding-top: calc(22px + var(--dsh-frame-top-clearance, 0px)); }
-  .gm-head-controls { width: 100%; align-items: flex-end; }
   .gm-select-wrap { flex: 1 1 210px; max-width: none; }
   .gm-select { min-width: 0; }
-  .gm-logo { width: 36px; height: 36px; }
-  .gm-toolbar { align-items: stretch; }
   .gm-filter-wrap { flex-basis: 100%; max-width: none; }
-  .gm-toolbar-right { justify-content: flex-start; }
   .gm-summary { flex-basis: 100%; margin-right: 0; }
   .gm-repo-head { padding: 9px 10px; gap: 5px 7px; }
-  .gm-counts { margin-left: 0; }
-  .gm-repo-body { padding: 0 10px 10px; }
   .gm-tabs { margin-inline: -10px; }
   .gm-file-main { flex-wrap: wrap; }
   .gm-file-old { max-width: 100%; flex-basis: 100%; padding-left: 2px; white-space: normal; overflow-wrap: anywhere; }
   .gm-file-row { gap: 4px; }
   .gm-file-action { margin-right: 0; }
-  .gm-commit-footer { align-items: stretch; }
-  .gm-commit-footer .gm-btn-primary { width: 100%; }
   .gm-log-list { max-height: 360px; }
   .gm-commit-detail-wrap { padding: 9px; }
   .gm-diff { font-size: 11px; }
@@ -2398,6 +2805,148 @@ window.__ModuleLoader__.load({
 @media (prefers-reduced-motion: reduce) {
   .gm-spin, .gm-loading-dot { animation: none; }
   .gm-chevron, .gm-btn { transition: none; }
+}
+
+/* Compact split workbench */
+.gm-content-workbench {
+  max-width: 1480px;
+  gap: 8px;
+  padding: 0 clamp(12px, 2vw, 24px) 18px;
+}
+.gm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: calc(10px + var(--dsh-frame-top-clearance, 0px)) 1px 8px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-base);
+}
+.gm-brand { display: flex; align-items: center; gap: 6px; flex: none; }
+.gm-logo-sm { width: 26px; height: 26px; border-radius: 7px; }
+.gm-topbar-title { margin: 0; color: var(--dsw-alias-label-primary); font-size: 14px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+.gm-topbar-controls { display: flex; align-items: center; flex: 1 1 520px; flex-wrap: wrap; gap: 5px 6px; min-width: 0; }
+.gm-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.gm-topbar-select { position: relative; flex: 0 1 210px; min-width: 130px; max-width: 250px; }
+.gm-topbar-select-input { width: 100%; height: 30px; padding-top: 0; padding-bottom: 0; font-size: 12px; }
+.gm-topbar-filter { flex: 1 1 170px; max-width: 310px; min-width: 130px; }
+.gm-topbar-filter .gm-filter-input { height: 30px; font-size: 12px; }
+.gm-topbar .gm-btn-refresh { flex: none; height: 30px; }
+.gm-topbar-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: auto; min-width: 0; }
+.gm-topbar-nav .gm-btn { height: 26px; padding: 0 7px; font-size: 10.5px; }
+.gm-topbar .gm-summary { margin: 0 3px 0 0; font-size: 10.5px; line-height: 1.4; white-space: nowrap; }
+
+.gm-workbench { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gm-pane-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gm-nav-list { gap: 5px; }
+.gm-nav-repo { border-radius: 8px; }
+.gm-nav-active { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 48%, var(--dsw-alias-border-l2)); box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
+.gm-nav-head { min-height: 32px; padding: 5px 7px; gap: 3px 5px; flex-wrap: wrap; }
+.gm-nav-repo .gm-repo-head:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-alias-bg-layer-1)); }
+.gm-nav-repo.gm-repo-expanded .gm-repo-head { background: color-mix(in srgb, var(--dsw-alias-label-primary) 2.5%, var(--dsw-alias-bg-layer-1)); }
+.gm-nav-head .gm-repo-name { flex: 0 1 auto; max-width: 100%; font-size: 12.5px; line-height: 1.35; }
+.gm-nav-head .gm-branch { gap: 3px; padding: 1px 5px; font-size: 10px; line-height: 1.35; }
+.gm-nav-head .gm-branch-name { max-width: 128px; }
+.gm-nav-meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; margin-left: auto; min-width: 0; }
+.gm-nav-total, .gm-nav-clean { color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.45; white-space: nowrap; }
+.gm-nav-chip { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.55; white-space: nowrap; }
+.gm-nav-chip-conflict { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 9%, var(--dsw-alias-bg-layer-2)); }
+.gm-nav-chip-selected { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, var(--dsw-alias-bg-layer-2)); }
+.gm-nav-chip svg { flex: none; }
+.gm-nav-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 2px 6px 7px; }
+.gm-nav-body .gm-repo-error { margin: 3px 0 4px; padding: 6px 7px; font-size: 11px; }
+.gm-nav-body .gm-empty-inline { padding: 5px 2px 3px; font-size: 11px; }
+.gm-nav-body .gm-file-group { margin: 3px 0 1px; }
+.gm-nav-body .gm-group-head { gap: 4px; padding: 3px 2px 2px; font-size: 10.5px; line-height: 1.4; }
+.gm-nav-body .gm-group-title { min-width: 0; overflow-wrap: anywhere; }
+.gm-nav-body .gm-group-count { margin-left: auto; padding: 0 4px; font-size: 9.5px; line-height: 1.45; }
+.gm-nav-body .gm-group-dot { width: 6px; height: 6px; }
+.gm-check { width: 13px; height: 13px; margin: 0; flex: none; accent-color: var(--dsw-alias-brand-primary); cursor: pointer; vertical-align: middle; }
+.gm-check:disabled { cursor: not-allowed; opacity: 0.5; }
+.gm-check:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.gm-nav-file { gap: 3px; padding: 0; border-radius: 5px; }
+.gm-nav-file .gm-file-main { flex: 1 1 auto; gap: 4px; min-height: 24px; padding: 3px 4px; border-radius: 5px; }
+.gm-nav-file .gm-file-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11px; font-weight: 500; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-file .gm-file-dir { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--dsw-alias-label-secondary); font-family: var(--gm-mono); font-size: 9.5px; line-height: 1.45; opacity: 0.75; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-file .gm-file-old { display: none; }
+.gm-nav-file .gm-status { padding: 0 4px; font-size: 9.5px; line-height: 1.5; }
+.gm-nav-file .gm-file-action { height: 22px; padding: 0 6px; font-size: 10px; }
+.gm-nav-file.gm-file-checked .gm-file-name { color: var(--dsw-alias-brand-primary); }
+.gm-file-checked { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--dsw-alias-brand-primary) 60%, transparent); }
+
+.gm-detail-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 9px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+.gm-detail-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; padding-bottom: 3px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.gm-detail-title { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; min-width: 0; }
+.gm-detail-eyebrow { color: var(--dsw-alias-label-secondary); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.4; }
+.gm-detail-repo-name { min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13.5px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.gm-detail-tabs { margin: 0; padding: 0 2px; border-bottom: 0; overflow: visible; }
+.gm-detail-tabs .gm-tab { padding: 5px 7px 4px; font-size: 11.5px; }
+.gm-detail-tabs .gm-tab-count { padding: 0 4px; font-size: 9.5px; }
+.gm-detail-body { display: flex; flex-direction: column; min-width: 0; padding-top: 2px; }
+.gm-detail-error { margin: 2px 0; }
+.gm-change-detail { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.gm-diff-area { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 112px; }
+.gm-diff-current-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; padding: 1px; }
+.gm-detail-section-label { color: var(--dsw-alias-label-secondary); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.45; }
+.gm-diff-current-path { min-width: 0; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.gm-source-chip { margin-left: auto; padding: 0 6px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.55; white-space: nowrap; }
+.gm-detail-placeholder { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; min-height: 108px; padding: 12px; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 8px; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.55; }
+.gm-detail-placeholder p { margin: 0; }
+.gm-diff-area .gm-diff-panel { overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-base); }
+.gm-diff-area .gm-diff-scroll { max-height: min(44vh, 460px); overflow: auto; outline: none; }
+.gm-diff-area .gm-diff-state, .gm-diff-area .gm-diff-message { border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-base); }
+.gm-composer { gap: 5px; margin-top: 0; padding-top: 7px; }
+.gm-compose-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.gm-compose-title { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.gm-selected-pill { padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-2)); color: var(--dsw-alias-brand-primary); font-size: 10px; line-height: 1.45; white-space: nowrap; }
+.gm-generate-btn { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 26px; padding: 0 8px; font-size: 10.5px; }
+.gm-generate-note { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.45; opacity: 0.92; overflow-wrap: anywhere; }
+.gm-compose-textarea { min-height: 48px; padding: 6px 8px; font-size: 12px; line-height: 1.45; }
+.gm-generate-status { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.gm-generate-error { color: var(--dsw-alias-state-error-primary); }
+.gm-compose-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 6px; }
+.gm-compose-secondary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.gm-compose-actions .gm-btn { height: 26px; padding: 0 8px; font-size: 10.5px; }
+.gm-commit-hint { flex: 1 1 100%; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.gm-detail-pane .gm-log-list { max-height: 440px; }
+.gm-detail-pane .gm-log, .gm-detail-pane .gm-branches-pane { padding-top: 4px; }
+.gm-empty-solo { min-height: 180px; }
+
+@media (min-width: 1040px) {
+  .gm-workbench { display: grid; grid-template-columns: minmax(280px, 330px) minmax(0, 1fr); align-items: start; gap: 10px; }
+  .gm-pane-left { position: sticky; top: 50px; max-height: calc(100vh - 72px); overflow: auto; padding: 1px 3px 5px 1px; scrollbar-gutter: stable; }
+  .gm-detail-pane { min-height: 360px; }
+}
+@media (max-width: 720px) {
+  .gm-content-workbench { padding-inline: 12px; }
+  .gm-topbar { position: static; padding-top: calc(12px + var(--dsh-frame-top-clearance, 0px)); }
+  .gm-topbar-controls { flex-basis: 100%; }
+  .gm-topbar-select { flex: 1 1 100%; max-width: none; }
+  .gm-topbar-filter { flex: 1 1 150px; max-width: none; }
+  .gm-topbar-nav { width: 100%; margin-left: 0; justify-content: flex-start; }
+  .gm-topbar .gm-summary { flex-basis: 100%; margin: 0; }
+  .gm-pane-left { position: static; max-height: none; overflow: visible; padding: 0; }
+  .gm-nav-head { flex-wrap: wrap; }
+  .gm-nav-file .gm-file-main { flex-wrap: wrap; }
+  .gm-source-chip { margin-left: 0; white-space: normal; }
+  .gm-detail-pane { padding: 8px; }
+  .gm-diff-area .gm-diff-scroll { max-height: 360px; }
+  .gm-compose-actions { align-items: stretch; }
+  .gm-compose-secondary { flex: 1 1 100%; }
+  .gm-compose-actions .gm-commit-btn { flex: 1 1 100%; height: 30px; }
+  .gm-generate-btn { height: 28px; }
 }
 `
 
@@ -2410,11 +2959,19 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'git-mosaic: dictionaries')
         const t = ctx.locale.bind(NS)
+        const getLanguage = () => {
+          try {
+            return ctx.locale.getSnapshot?.().active === 'zh' ? 'zh' : 'en'
+          } catch {
+            return 'en'
+          }
+        }
+        const MainWithLanguage = (props) => h(MainPage, Object.assign({}, props, { getLanguage }))
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: PANEL_ID,
           locale: NS,
-        }, MainPage))
+        }, MainWithLanguage))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: PANEL_ID,
