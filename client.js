@@ -51,8 +51,8 @@ window.__ModuleLoader__.load({
       unstage: '取消暂存',
       resolve: '标记已解决',
       groupConflict: '冲突',
-      groupStaged: '已暂存快照',
-      groupUnstaged: '未暂存（工作树）',
+      groupStaged: '已暂存',
+      groupUnstaged: '工作树',
       groupUntracked: '未跟踪',
       'fileStatus.conflict': '冲突',
       'fileStatus.added': '新增',
@@ -166,7 +166,7 @@ window.__ModuleLoader__.load({
       stageSelected: '暂存所选',
       stagingSelected: '正在暂存所选…',
       commitSelected: '提交所选',
-      commitSelectedHint: '仅提交 {name} 中已选的 {count} 个文件',
+      commitSelectedHint: '直接提交 {name} 中已选的 {count} 个文件，不含其他仓库或未选改动',
       commitHintNoSelection: '先勾选要提交的文件',
       commitHintNeedStage: '先暂存所选的 {count} 个文件，再提交',
       toggleGroup: '勾选或取消「{group}」组',
@@ -174,19 +174,17 @@ window.__ModuleLoader__.load({
       conflictNotSelectable: '冲突文件不可勾选，请先解决并暂存。',
       groupSelected: '本组已选 {selected} / {total}',
       groupCount: '本组 {count} 个文件',
-      selectionSourceStaged: '来源：索引中的已暂存快照，不含工作树中尚未暂存的改动。',
-      selectionSourceUnstaged: '来源：工作树完整文件；批量暂存后按路径迁移选择。',
-      selectionSourceUntracked: '来源：未跟踪的新文件。',
+      selectionSourceStaged: '来源：已暂存快照；提交它不会带上同路径未暂存改动。',
+      selectionSourceUnstaged: '来源：工作树完整当前内容；直接提交会同步该路径的真实 index。',
+      selectionSourceUntracked: '来源：未跟踪新文件；直接提交会加入新提交并同步真实 index。',
       sourceStaged: '暂存快照',
       sourceUnstaged: '工作树改动',
       sourceUntracked: '未跟踪文件',
       generateCommitMessage: '生成提交信息',
       generatingCommitMessage: '生成中…',
       generateModelLabel: '默认模型：{provider} / {model}',
-      generateModelUnavailable: '默认模型不可用',
-      generatePrivacyNote: '生成会把所选文件的路径和差异发送给 DSH 默认模型。',
-      generatePrivacyDetail: '仅当前仓库已勾选文件的路径与 diff 会发送给 DSH 配置的默认模型；未选文件不会读取或发送，不发送草稿、工作区路径或绝对路径；不会自动暂存或提交。凭据型或疑似密钥内容会被保守跳过。',
-      generateHintNoSelection: '先勾选要生成提交信息的文件',
+      generatePrivacyNote: '仅点击生成才发送所选或当前文件的路径与差异给所选 DSH 模型；不发送草稿，不自动提交。',
+      generatePrivacyDetail: '只有点击生成时，当前仓库已勾选文件（无勾选时为正在预览的当前文件）的路径与 diff 会发送给所选 DSH 模型；未选文件不会读取或发送，不发送草稿、工作区路径或绝对路径；不会自动暂存或提交。凭据型或疑似密钥内容会被保守跳过。',
       generateHintWorkflow: '工作流或冲突期间不可生成',
       generateHintBusy: '仓库正在执行写操作',
       generateDiagLabel: '诊断',
@@ -194,7 +192,7 @@ window.__ModuleLoader__.load({
       generateDiagNoText: '未收到正文',
       generateSuccess: '已根据 {count} 个所选文件生成草稿，可继续编辑。',
       generateSkipped: '已生成草稿；另有 {count} 个所选文件因凭据、二进制、空文件或不支持而未发送。',
-      generateDiscarded: '选择或草稿已变化，已丢弃这次的生成结果。',
+      generateDiscarded: '选择、草稿、模型或当前仓库已变化，已丢弃这次的生成结果。',
       selectFileForDiff: '在左侧点击文件查看差异；勾选复选框不会打开差异。',
       diffSourceLabel: '差异来源',
       cleanRepo: '无改动',
@@ -216,6 +214,76 @@ window.__ModuleLoader__.load({
       'error.LLM_NO_USABLE_CHANGES': '所选文件无法安全概括（凭据、二进制、空文件或不支持的类型），未发送给模型。',
       'error.LLM_WORKFLOW_LOCKED': '存在未完成工作流或冲突，暂不能生成提交信息。',
       'error.INVALID_LANGUAGE': '当前界面语言不受支持，已取消生成。',
+      moreActions: '更多',
+      fileMoreLabel: '更多操作：{path}',
+      generateModelSelect: '生成模型',
+      generateModelFollowDefault: '跟随 DSH 默认',
+      generateModelFollowDefaultWith: '跟随 DSH 默认（{provider} / {model}）',
+      generateModelAvailable: '可用',
+      generateModelUnavailableShort: '不可用',
+      generateCatalogUnavailable: '模型目录暂不可用；已保留已选模型，可点击顶部刷新重试。',
+      generateModelReset: '原选模型已不可用，已切回跟随 DSH 默认。',
+      generateModelLoading: '正在读取模型目录…',
+      generateScopeSelected: '已选 {count} 个文件',
+      generateScopeCurrent: '当前文件：{name}',
+      generateScopeNone: '未选范围',
+      generatePreviewNote: '预览不改变勾选范围。',
+      generateHintNoScope: '先勾选文件，或在右侧预览一个文件后按当前文件生成。',
+      generateHintModelUnavailable: '所选模型不可用，请改选可用模型或跟随 DSH 默认。',
+      generateSuccessCurrent: '已根据当前预览文件生成草稿，可继续编辑。',
+      generateHintNoSelection: '勾选文件，或预览一个文件后按当前文件生成',
+      generateModelUnavailable: '所选模型不可用',
+      'error.LLM_MODEL_UNAVAILABLE': '所选生成模型不在当前可用的 DSH 模型目录中，请改选其他模型或跟随 DSH 默认。',
+      'error.INDEX_BUSY': '另一个 Git 进程正在更新此仓库的 index。请等它结束、刷新后再提交。',
+      'error.INDEX_LOCK_FAILED': '无法锁定此仓库的 index，未执行提交。请稍后重试。',
+      'error.COMMIT_UNCONFIRMED': 'Git 未正常结束且 HEAD 发生了意外变化，无法确认本地提交状态。未执行推送；请先刷新并检查仓库。',
+      'error.PUSH_UNAVAILABLE': '当前 HEAD 不在可推送的分支上（可能为分离 HEAD），未执行提交或推送。请先切换到分支。',
+      'error.PUSH_TARGET_INVALID': '推送目标无效或已不可用。请刷新推送目标，从 DSH/Git 配置的远端中重新选择。',
+      'error.STALE_PUSH_TARGET': '推送目标在你确认后发生了变化（分支、远端或 push URL）。未执行提交或推送；请刷新并重新确认目标。',
+      'error.PUSH_REJECTED': '远端拒绝了推送（可能非快进、受保护分支或远端钩子）。本地提交已保留；请先集成或检查远端，再单独重试推送。',
+      'error.PUSH_AUTH': '推送认证或权限被拒绝。本地提交已保留；请检查 Git 远端凭据或权限，再单独重试推送。',
+      'error.PUSH_TIMEOUT': '推送超时。本地提交已保留；检查网络后单独重试推送。',
+      'error.PUSH_ABORTED': '推送已取消。本地提交已保留；准备好后单独重试推送。',
+      'error.PUSH_TARGET_CHANGED': '本地提交后当前分支或推送目标发生变化。本地提交已保留；请刷新目标后单独重试推送。',
+      'error.PUSH_SKIPPED_AFTER_COMMIT_WARNING': '本地提交已创建，但 Git 钩子未正常结束，因此没有自动推送。请先刷新检查提交与钩子，再单独重试推送。',
+      'error.PUSH_SKIPPED_INDEX_UNSYNCED': '本地提交已创建，但真实 index 未能同步或确认。未执行推送；请先刷新检查仓库，再单独重试推送。',
+      'error.PUSH_FAILED': '推送失败。本地提交已保留；请检查远端或网络配置后单独重试推送。',
+      pushTargetLabel: '推送目标',
+      pushChooseRemote: '选择远端并确认推送目标',
+      pushRemotePlaceholder: '选择远端…',
+      pushTargetBranch: '目标分支：{branch}',
+      pushAheadNew: '推送至 {remote} / {branch} · 本地领先 1 个提交（本次新提交）',
+      pushAheadExisting: '推送至 {remote} / {branch} · 本地领先 {total} 个提交（含已有 {existing} 个，{from}..新提交）',
+      pushAheadUnknown: '推送至 {remote} / {branch} · 本地领先数未知（将包含当前分支已有提交及本次新提交）',
+      pushAheadStatusNew: '本地领先 1 个提交（本次新提交）',
+      pushAheadStatusExisting: '本地领先 {total} 个提交（含已有 {existing} 个，{from}..新提交）',
+      pushAheadStatusUnknown: '本地领先数未知（将包含当前分支已有提交及本次新提交）',
+      pushRemoteStatusUnknown: '所选远端的领先状态未知（将直接推送本次新提交）',
+      pushRemoteSelectedUnknown: '推送至 {remote} / {branch} · 将包含当前分支已有历史及本次新提交（将设置 upstream）',
+      pushRemoteTarget: '推送至 {remote} / {branch}（将设置 upstream）',
+      pushLoading: '正在读取推送目标…',
+      pushUnavailableDetached: '当前为分离 HEAD，无法推送分支；请先在 Git 中切换到分支。',
+      pushUnavailableNoRemote: '没有可用的推送远端；请检查 Git remote 配置（仅支持单一 push URL，不接受镜像远端）。',
+      pushUnavailableGeneral: '当前无法读取推送目标，请刷新后重试。',
+      commitAndPush: '提交并推送',
+      committingAndPushing: '提交并推送中…',
+      commitAndPushSuccess: '已在 {name} 创建提交 {short}，并推送到 {remote} / {branch}。',
+      commitAndPushSuccessAhead: '已在 {name} 创建提交 {short}，并推送到 {remote} / {branch}；本次一并推送本地领先的 {ahead} 个提交。',
+      pushUpstreamWarning: '推送成功，但本地 upstream 配置或校验失败：{message}',
+      pushFailureNotice: '已在 {name} 创建本地提交 {short}，但推送未完成：{reason}',
+      pushRetrySummary: '本地提交 {short} 已保留 · 目标 {remote} / {branch}',
+      pushRetryHint: '单独重试会推送这个已确认提交，不会创建新提交。',
+      pushRetryExisting: '另有 {count} 个原有本地领先提交会随本次提交一并推送。',
+      pushRetrySuccess: '重试推送成功：{remote} / {branch} ← {short}。',
+      pushRetrySuccessAhead: '重试推送成功：{remote} / {branch} ← {short}（原有领先提交一并推送，未创建新提交）。',
+      pushRetryButton: '重试推送',
+      pushRetryConfirmButton: '确认目标并重试推送',
+      pushRetryTargetChanged: '刷新后目标已变化；确认新目标后只重试推送原提交，不会创建新提交。',
+      pushRetryTargetUnavailable: '刷新后没有可用的推送目标，无法重试此提交；请检查分支与 Git 远端配置。',
+      retryingPush: '正在重试推送…',
+      pushNeedsRefresh: '请先点击顶部「刷新」检查本地状态，再重试推送。',
+      commitHookWarning: '已在 {name} 创建提交 {subject}，但 Git 钩子未正常结束（可能超时或取消）。请先刷新检查提交与钩子。',
+      commitIndexWarning: '已在 {name} 创建提交 {short}，但真实 index 未能同步或确认。请先刷新检查仓库。',
     }
 
     const en = {
@@ -259,8 +327,8 @@ window.__ModuleLoader__.load({
       unstage: 'Unstage',
       resolve: 'Mark resolved',
       groupConflict: 'Conflicts',
-      groupStaged: 'Staged snapshot',
-      groupUnstaged: 'Unstaged (worktree)',
+      groupStaged: 'Staged',
+      groupUnstaged: 'Working tree',
       groupUntracked: 'Untracked',
       'fileStatus.conflict': 'Conflict',
       'fileStatus.added': 'Added',
@@ -374,7 +442,7 @@ window.__ModuleLoader__.load({
       stageSelected: 'Stage selected',
       stagingSelected: 'Staging selected…',
       commitSelected: 'Commit selected',
-      commitSelectedHint: 'Commits only the {count} selected files in {name}',
+      commitSelectedHint: 'Directly commits the {count} selected files in {name}; other repositories and unchecked changes are excluded',
       commitHintNoSelection: 'Select files to commit first',
       commitHintNeedStage: 'Stage the {count} selected files first, then commit',
       toggleGroup: 'Select or deselect all files in {group}',
@@ -382,19 +450,17 @@ window.__ModuleLoader__.load({
       conflictNotSelectable: 'Conflicted files cannot be selected. Resolve and stage them first.',
       groupSelected: '{selected} of {total} selected in this group',
       groupCount: '{count} files in this group',
-      selectionSourceStaged: 'Source: staged snapshot in the index, without unstaged working-tree edits.',
-      selectionSourceUnstaged: 'Source: complete working-tree file; selection migrates by path after Stage selected.',
-      selectionSourceUntracked: 'Source: untracked new file.',
+      selectionSourceStaged: 'Source: staged snapshot; committing it does not include unstaged edits for the same path.',
+      selectionSourceUnstaged: 'Source: complete current working-tree file; committing directly aligns this path in the real index.',
+      selectionSourceUntracked: 'Source: untracked new file; committing directly adds it and aligns the real index.',
       sourceStaged: 'Staged snapshot',
       sourceUnstaged: 'Worktree changes',
       sourceUntracked: 'Untracked file',
       generateCommitMessage: 'Generate message',
       generatingCommitMessage: 'Generating…',
       generateModelLabel: 'Default model: {provider} / {model}',
-      generateModelUnavailable: 'Default model unavailable',
-      generatePrivacyNote: 'Generating sends the selected files’ paths and diffs to your DSH default model.',
-      generatePrivacyDetail: 'Only the paths and diffs of checked files in this repository are sent to your configured DSH default model; unchecked files are never read or sent, drafts and workspace or absolute paths are not sent, and nothing is staged or committed automatically. Credential-like files or content that looks like a secret are conservatively skipped.',
-      generateHintNoSelection: 'Select files before generating a message',
+      generatePrivacyNote: 'Only clicking Generate sends the selected or current file’s paths and diffs to the chosen DSH model; no draft is sent and nothing is committed.',
+      generatePrivacyDetail: 'Only when you click Generate are the paths and diffs of checked files in this repository (or the currently previewed file when none are checked) sent to the chosen DSH model; unchecked files are never read or sent, drafts and workspace or absolute paths are not sent, and nothing is staged or committed automatically. Credential-like files or content that looks like a secret are conservatively skipped.',
       generateHintWorkflow: 'Unavailable during a workflow or conflicts',
       generateHintBusy: 'A write operation is running for this repository',
       generateDiagLabel: 'Diagnostic',
@@ -402,7 +468,7 @@ window.__ModuleLoader__.load({
       generateDiagNoText: 'no text received',
       generateSuccess: 'Generated a draft from {count} selected files. You can edit it freely.',
       generateSkipped: 'Draft generated; {count} selected files were skipped because they are credential-like, binary, empty or unsupported, and were not sent.',
-      generateDiscarded: 'Selection or draft changed, so the generated result was discarded.',
+      generateDiscarded: 'Selection, draft, model or current repository changed, so the generated result was discarded.',
       selectFileForDiff: 'Click a file on the left to inspect its diff; checking a checkbox never opens a diff.',
       diffSourceLabel: 'Diff source',
       cleanRepo: 'Clean',
@@ -424,6 +490,76 @@ window.__ModuleLoader__.load({
       'error.LLM_NO_USABLE_CHANGES': 'The selected files cannot be safely summarized (credential-like, binary, empty or unsupported) and were not sent to the model.',
       'error.LLM_WORKFLOW_LOCKED': 'Finish the in-progress workflow or resolve conflicts before generating a message.',
       'error.INVALID_LANGUAGE': 'The current UI language is not supported, so generation was cancelled.',
+      moreActions: 'More',
+      fileMoreLabel: 'More actions: {path}',
+      generateModelSelect: 'Generation model',
+      generateModelFollowDefault: 'Follow DSH default',
+      generateModelFollowDefaultWith: 'Follow DSH default ({provider} / {model})',
+      generateModelAvailable: 'available',
+      generateModelUnavailableShort: 'unavailable',
+      generateCatalogUnavailable: 'The model catalog is temporarily unavailable. Your saved model choice is kept; click Refresh at the top to retry.',
+      generateModelReset: 'The previously selected model is no longer available; switched back to Follow DSH default.',
+      generateModelLoading: 'Reading model catalog…',
+      generateScopeSelected: '{count} checked files',
+      generateScopeCurrent: 'Current file: {name}',
+      generateScopeNone: 'No scope',
+      generatePreviewNote: 'Preview does not change the checked scope.',
+      generateHintNoScope: 'Check files first, or preview one file on the right to generate from the current file.',
+      generateHintModelUnavailable: 'The selected model is unavailable. Choose an available model or follow the DSH default.',
+      generateSuccessCurrent: 'Generated a draft from the currently previewed file. You can edit it freely.',
+      generateHintNoSelection: 'Check files, or preview one file to generate from the current file',
+      generateModelUnavailable: 'Selected model unavailable',
+      'error.LLM_MODEL_UNAVAILABLE': 'The selected generation model is not available in the configured DSH catalog. Choose another model or follow the DSH default.',
+      'error.INDEX_BUSY': 'Another Git process is updating this repository’s index. Wait for it to finish, refresh, and try again.',
+      'error.INDEX_LOCK_FAILED': 'The repository index could not be locked, so nothing was committed. Try again shortly.',
+      'error.COMMIT_UNCONFIRMED': 'Git did not finish cleanly and HEAD changed unexpectedly, so the local commit state could not be confirmed. Nothing was pushed; refresh and inspect the repository first.',
+      'error.PUSH_UNAVAILABLE': 'HEAD is not on a pushable branch (possibly detached), so nothing was committed or pushed. Check out a branch first.',
+      'error.PUSH_TARGET_INVALID': 'The push target is invalid or unavailable. Refresh the push target and choose a remote from the Git configuration.',
+      'error.STALE_PUSH_TARGET': 'The push target changed after you confirmed it (branch, remote or push URL). Nothing was committed or pushed; refresh and confirm the target again.',
+      'error.PUSH_REJECTED': 'The remote rejected the push (for example non-fast-forward, a protected branch, or a remote hook). The local commit was kept; integrate or review the remote, then retry the push separately.',
+      'error.PUSH_AUTH': 'Push authentication or permission was rejected. The local commit was kept; check Git remote credentials or permissions, then retry the push separately.',
+      'error.PUSH_TIMEOUT': 'Push timed out. The local commit was kept; check the network and retry the push separately.',
+      'error.PUSH_ABORTED': 'Push was cancelled. The local commit was kept; retry the push when ready.',
+      'error.PUSH_TARGET_CHANGED': 'The current branch or push target changed after the local commit. The local commit was kept; refresh the target and retry the push separately.',
+      'error.PUSH_SKIPPED_AFTER_COMMIT_WARNING': 'The local commit was created, but Git did not exit cleanly while running hooks, so it was not pushed automatically. Refresh and review the commit and hooks, then retry the push separately.',
+      'error.PUSH_SKIPPED_INDEX_UNSYNCED': 'The local commit was created, but the real index could not be synchronized or confirmed. The push was not attempted; refresh and inspect the repository first, then retry the push separately.',
+      'error.PUSH_FAILED': 'Push failed. The local commit was kept; check the remote and network configuration, then retry the push separately.',
+      pushTargetLabel: 'Push target',
+      pushChooseRemote: 'Choose a remote and confirm the push target',
+      pushRemotePlaceholder: 'Choose a remote…',
+      pushTargetBranch: 'Target branch: {branch}',
+      pushAheadNew: 'Push to {remote} / {branch} · 1 local commit ahead (this new commit)',
+      pushAheadExisting: 'Push to {remote} / {branch} · {total} local commits ahead (including {existing} existing, {from}..new commit)',
+      pushAheadUnknown: 'Push to {remote} / {branch} · local ahead count unknown (existing branch commits and this new commit will be included)',
+      pushAheadStatusNew: '1 local commit ahead (this new commit)',
+      pushAheadStatusExisting: '{total} local commits ahead (including {existing} existing, {from}..new commit)',
+      pushAheadStatusUnknown: 'Local ahead count unknown (existing branch commits and this new commit will be included)',
+      pushRemoteStatusUnknown: 'Ahead count for the selected remote is unknown (this new commit will be pushed directly)',
+      pushRemoteSelectedUnknown: 'Push to {remote} / {branch} · existing branch history and this new commit will be included (sets upstream)',
+      pushRemoteTarget: 'Push to {remote} / {branch} (sets upstream)',
+      pushLoading: 'Reading push target…',
+      pushUnavailableDetached: 'HEAD is detached, so a branch cannot be pushed. Check out a branch in Git first.',
+      pushUnavailableNoRemote: 'No usable push remote is configured. Check Git remotes (a single push URL is supported; mirror remotes are refused).',
+      pushUnavailableGeneral: 'The push target could not be read. Refresh and try again.',
+      commitAndPush: 'Commit & push',
+      committingAndPushing: 'Committing & pushing…',
+      commitAndPushSuccess: 'Created commit {short} in {name} and pushed to {remote} / {branch}.',
+      commitAndPushSuccessAhead: 'Created commit {short} in {name} and pushed to {remote} / {branch}; {ahead} local commits ahead were pushed together.',
+      pushUpstreamWarning: 'Push succeeded, but local upstream configuration or verification failed: {message}',
+      pushFailureNotice: 'Created local commit {short} in {name}, but the push did not complete: {reason}. The local commit was kept.',
+      pushRetrySummary: 'Local commit {short} was kept · target {remote} / {branch}',
+      pushRetryHint: 'Retrying pushes this confirmed commit only; it never creates a new commit.',
+      pushRetryExisting: '{count} earlier local commits ahead will also be pushed together with this commit.',
+      pushRetrySuccess: 'Retry push succeeded: {remote} / {branch} ← {short}.',
+      pushRetrySuccessAhead: 'Retry push succeeded: {remote} / {branch} ← {short} (earlier ahead commits were pushed too; no new commit was created).',
+      pushRetryButton: 'Retry push',
+      pushRetryConfirmButton: 'Confirm target & retry push',
+      pushRetryTargetChanged: 'The target changed after refresh; confirm the new target to retry this original commit only, without creating another commit.',
+      pushRetryTargetUnavailable: 'No usable push target is available after refresh. Check the branch and Git remote configuration before retrying this commit.',
+      retryingPush: 'Retrying push…',
+      pushNeedsRefresh: 'Click Refresh at the top to inspect the local state first, then retry the push.',
+      commitHookWarning: 'Created commit {subject} in {name}, but Git did not exit cleanly while running hooks (it may have timed out or been cancelled). Refresh and inspect the commit and hooks first.',
+      commitIndexWarning: 'Created commit {short} in {name}, but the real index could not be synchronized or confirmed. Refresh and inspect the repository first.',
     }
 
     class UiError extends Error {
@@ -534,6 +670,20 @@ window.__ModuleLoader__.load({
 
     function statusLabel(t, entry) {
       return t('fileStatus.' + statusKey(entry))
+    }
+
+    function statusGlyph(entry) {
+      if (entry.kind === 'conflict') return '!'
+      switch (entry.status) {
+        case 'A': return 'A'
+        case 'M': return 'M'
+        case 'D': return 'D'
+        case 'R': return 'R'
+        case 'C': return 'C'
+        case 'T': return 'T'
+        case '?': return '?'
+        default: return '•'
+      }
     }
 
     function workflowText(t, operations) {
@@ -952,12 +1102,92 @@ window.__ModuleLoader__.load({
       return selected.filter((ref) => repo.status.entries.some((entry) => entry.kind === ref.group && entry.key === ref.key))
     }
 
+
+    function resolveClientPushChoice(info, remote) {
+      if (!info) return null
+      if (info.upstreamTarget) {
+        return {
+          target: info.upstreamTarget,
+          choice: { mode: 'upstream', confirmation: info.upstreamTarget.confirmation },
+        }
+      }
+      const target = (info.remoteTargets || []).find((item) => item.mode === 'remote' && item.remote === remote)
+      if (!target) return null
+      return {
+        target,
+        choice: { mode: 'remote', remote: target.remote, confirmation: target.confirmation },
+      }
+    }
+
+    function resolveRetryPushChoice(pending, info, remote) {
+      if (!pending) return null
+      if (!pending.needsRefresh) {
+        return { ready: true, choice: pending.choice, target: pending.target || null, targetChanged: false }
+      }
+      if (!pending.refreshDone) {
+        return { ready: false, choice: pending.choice, target: pending.target || null, targetChanged: false, needsRefresh: true }
+      }
+      const fresh = resolveClientPushChoice(info, remote || (pending.target && pending.target.remote) || '')
+      if (!fresh) {
+        return { ready: false, choice: pending.choice, target: pending.target || null, targetChanged: true, unavailable: true }
+      }
+      const changed = fresh.choice.mode !== pending.choice?.mode ||
+        fresh.choice.remote !== pending.choice?.remote ||
+        fresh.choice.confirmation !== pending.choice?.confirmation
+      return {
+        ready: true,
+        choice: fresh.choice,
+        target: fresh.target,
+        targetChanged: changed || pending.code === 'PUSH_TARGET_CHANGED',
+      }
+    }
+
+    function pushAheadText(t, info, target, statusOnly = false) {
+      const remote = target.remote
+      const branch = target.remoteBranch || target.branchName || ''
+      if (target.mode === 'remote') return t(statusOnly ? 'pushRemoteStatusUnknown' : 'pushRemoteSelectedUnknown', { remote, branch })
+      const known = info && info.aheadKnown === true && info.ahead !== null
+      if (!known) return t(statusOnly ? 'pushAheadStatusUnknown' : 'pushAheadUnknown', { remote, branch })
+      const existing = info.ahead
+      if (existing === 0) return t(statusOnly ? 'pushAheadStatusNew' : 'pushAheadNew', { remote, branch })
+      const from = (info.aheadCommits && info.aheadCommits.length > 0 && info.aheadCommits[info.aheadCommits.length - 1].shortOid) || (info.branch && info.branch.shortOid) || 'HEAD'
+      return t(statusOnly ? 'pushAheadStatusExisting' : 'pushAheadExisting', { remote, branch, total: existing + 1, existing, from })
+    }
+
     function entrySourceLabel(t, kind) {
       return kind === 'staged' ? t('sourceStaged') : kind === 'untracked' ? t('sourceUntracked') : t('sourceUnstaged')
     }
 
     function entrySourceNote(t, kind) {
       return kind === 'staged' ? t('selectionSourceStaged') : kind === 'untracked' ? t('selectionSourceUntracked') : t('selectionSourceUnstaged')
+    }
+
+    function readStoredGenerationModel() {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return null
+        const raw = window.localStorage.getItem('gitMosaic.generationModel')
+        if (!raw) return null
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed.provider === 'string' && parsed.provider !== '' && typeof parsed.model === 'string' && parsed.model !== '') {
+          return { provider: parsed.provider, model: parsed.model }
+        }
+      } catch {
+        // Local storage is optional; fall back to following the DSH default.
+      }
+      return null
+    }
+
+    function storeGenerationModel(model) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return
+        if (model && typeof model.provider === 'string' && typeof model.model === 'string') {
+          window.localStorage.setItem('gitMosaic.generationModel', JSON.stringify({ provider: model.provider, model: model.model }))
+        } else {
+          window.localStorage.removeItem('gitMosaic.generationModel')
+        }
+      } catch {
+        // Local storage may be unavailable; the in-memory selection still applies.
+      }
     }
 
     function splitDisplayPath(path) {
@@ -1029,6 +1259,7 @@ window.__ModuleLoader__.load({
                     const sourceNote = entrySourceNote(t, group.kind)
                     const displayPath = splitDisplayPath(entry.path)
                     const fullTitle = entry.oldPath ? entry.path + ' ← ' + entry.oldPath : entry.path
+                    const moreId = 'gm-file-more-' + repo.id + '-' + group.kind + '-' + entry.key
                     return h('div', { key: entry.key, className: 'gm-file-wrap' },
                       h('div', { className: 'gm-file-row gm-nav-file' + (rowSelected ? ' gm-file-selected' : '') + (checked ? ' gm-file-checked' : '') },
                         h(SelectionCheckbox, {
@@ -1045,14 +1276,32 @@ window.__ModuleLoader__.load({
                           onClick: () => { onActivate(); onToggleDiff(group.kind, entry) },
                           title: fullTitle,
                         },
-                        h('span', { className: 'gm-status gm-status-' + statusKey(entry), title: entry.status }, statusLabel(t, entry)),
+                        h('span', { className: 'gm-status gm-status-' + statusKey(entry), title: statusLabel(t, entry), 'aria-label': statusLabel(t, entry) }, statusGlyph(entry)),
                         h('span', { className: 'gm-file-name' }, displayPath.name),
                         displayPath.dir ? h('span', { className: 'gm-file-dir', title: displayPath.dir }, displayPath.dir) : null,
                         ),
-                        h('button', {
-                          type: 'button', className: 'gm-btn gm-btn-sm gm-file-action', disabled: busy,
-                          onClick: action, title: actionLabel + ': ' + entry.path,
-                        }, actionLabel),
+                        h('details', { className: 'gm-file-more' },
+                          h('summary', {
+                            className: 'gm-more-btn gm-file-more-btn',
+                            'aria-label': t('fileMoreLabel', { path: entry.path }),
+                            title: t('moreActions'),
+                          }, '⋯'),
+                          h('div', { className: 'gm-more-menu gm-file-more-menu', id: moreId },
+                            h('button', {
+                              type: 'button',
+                              className: 'gm-more-item',
+                              disabled: busy,
+                              title: actionLabel + ': ' + entry.path,
+                              onClick: (event) => {
+                                event.preventDefault()
+                                event.stopPropagation()
+                                const details = event.currentTarget.closest('details')
+                                if (details) details.open = false
+                                action()
+                              },
+                            }, actionLabel),
+                          ),
+                        ),
                       ),
                     )
                   }),
@@ -1085,11 +1334,8 @@ window.__ModuleLoader__.load({
               ? h('span', { className: 'gm-nav-chip gm-nav-chip-conflict' }, t('countConflict') + ' ' + status.counts.conflicts)
               : null,
             status.counts.total > 0
-              ? h('span', { className: 'gm-nav-total' }, t('countTotal', { count: status.counts.total }))
+              ? h('span', { className: 'gm-nav-total', title: t('countTotal', { count: status.counts.total }) }, String(status.counts.total))
               : h('span', { className: 'gm-nav-clean' }, t('cleanRepo')),
-            selectedList.length > 0
-              ? h('span', { className: 'gm-nav-chip gm-nav-chip-selected' }, t('selectedCountShort', { count: selectedList.length }))
-              : null,
           )
           : null,
       ),
@@ -1100,88 +1346,268 @@ window.__ModuleLoader__.load({
 
     function CommitComposer(props) {
       const {
-        repo, status, t, busy, busyAction, draft, selected, generation,
-        generationMeta, onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
+        repo, status, t, busy, busyAction, draft, selected, generation, previewEntry,
+        generationCatalog, generationMeta, selectedModel, modelReset, onModelChange,
+        onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll,
+        onCommit, onCommitAndPush, pushState, pushRemote, onPushRemoteChange,
+        pushPending, onRetryPush, onDismissPushPending, rootRef,
       } = props
       const selectedEntries = selected
         .map((ref) => status.entries.find((entry) => entry.kind === ref.group && entry.key === ref.key))
         .filter(Boolean)
       const selectedCount = selectedEntries.length
+      const selectedIds = new Set(selectedEntries.map((entry) => selectionId(entry.kind, entry.key)))
       const selectedUnstaged = selectedEntries.filter((entry) => entry.kind !== 'staged').length
-      const selectedStaged = selectedEntries.filter((entry) => entry.kind === 'staged').length
       const workflowLocked = status.inProgress.length > 0
       const conflicts = status.counts.conflicts > 0
       const generating = Boolean(generation && generation.loading)
       const generationError = generation && generation.error
       const generationInfo = generation && generation.info
-      const commitBlocked = busy || workflowLocked || conflicts || selectedCount === 0 || selectedUnstaged > 0 || draft.trim() === ''
-      const stageSelectedDisabled = busy || selectedUnstaged === 0
-      const generateBlocked = busy || generating || workflowLocked || conflicts || selectedCount === 0
+      const hasPendingPush = Boolean(pushPending)
+
+      const previewValid = Boolean(previewEntry && previewEntry.kind !== 'conflict')
+      const scopeKind = selectedCount > 0 ? 'selected' : previewValid ? 'current' : null
+      const previewOutsideSelection = Boolean(selectedCount > 0 && previewEntry && !selectedIds.has(selectionId(previewEntry.kind, previewEntry.key)))
+      const scopeLabel = scopeKind === 'selected'
+        ? t('generateScopeSelected', { count: selectedCount })
+        : scopeKind === 'current'
+          ? t('generateScopeCurrent', { name: splitDisplayPath(previewEntry.path).name })
+          : t('generateScopeNone')
+      const scopeTitle = scopeKind === 'current' ? previewEntry.path : scopeKind === 'selected' ? scopeLabel : t('generateHintNoScope')
+
+      const catalogLoading = !generationCatalog
+      const catalogConfirmed = Boolean(generationCatalog && generationCatalog.catalogAvailable === true)
+      const catalogUnavailable = Boolean(generationCatalog && generationCatalog.catalogAvailable === false)
+      const catalogDefault = generationCatalog && generationCatalog.default ? generationCatalog.default : null
+      const defaultMeta = !catalogConfirmed && generationMeta
+        ? generationMeta
+        : catalogDefault || generationMeta || { available: false, provider: null, model: null }
+      const providers = generationCatalog && Array.isArray(generationCatalog.providers) ? generationCatalog.providers : []
+      const selectedListed = Boolean(selectedModel && providers.some((provider) =>
+        provider.id === selectedModel.provider && provider.models.some((model) => model.id === selectedModel.model)))
+      const modelAvailable = selectedModel ? (catalogConfirmed && selectedListed) : defaultMeta.available === true
+      const effectiveProvider = selectedModel ? selectedModel.provider : defaultMeta.provider
+      const effectiveModelId = selectedModel ? selectedModel.model : defaultMeta.model
+      const effectiveModelLabel = effectiveProvider && effectiveModelId
+        ? effectiveProvider + ' / ' + effectiveModelId
+        : catalogLoading ? t('generateModelLoading') : t('generateModelUnavailable')
+      const modelStateLabel = catalogLoading && selectedModel
+        ? t('generateModelLoading')
+        : modelAvailable ? t('generateModelAvailable') : t('generateModelUnavailableShort')
+      const selectedModelValue = selectedModel ? JSON.stringify([selectedModel.provider, selectedModel.model]) : ''
+      const savedModelOption = selectedModel && !selectedListed
+        ? h('option', { key: 'saved-model', value: selectedModelValue },
+          selectedModel.provider + ' / ' + selectedModel.model + ' · ' + (catalogLoading ? t('generateModelLoading') : t('generateModelUnavailableShort')))
+        : null
+
+      const generateBlocked = Boolean(busy || generating || workflowLocked || conflicts || !scopeKind || !modelAvailable)
+
+      let generationHint = null
+      if (!generationError && !generationInfo) {
+        if (workflowLocked || conflicts) generationHint = t('generateHintWorkflow')
+        else if (busy) generationHint = t('generateHintBusy')
+        else if (!scopeKind) generationHint = t('generateHintNoScope')
+        else if (!modelAvailable) generationHint = catalogLoading && selectedModel ? t('generateModelLoading') : t('generateHintModelUnavailable')
+      }
+      let generationErrorText = null
+      let generationDiagnosticText = null
+      if (generationError) generationErrorText = errorText(t, generationError)
+      if (generationError && generationError.details && generationError.details.diagnostic) {
+        generationDiagnosticText = diagnosticText(t, generationError.details.diagnostic)
+      }
+      const generationInfoText = generationInfo ? t(generationInfo.key, generationInfo.params || {}) : null
+
+      const commitBlocked = Boolean(busy || workflowLocked || conflicts || selectedCount === 0 || draft.trim() === '' || hasPendingPush)
       let commitHint
       if (workflowLocked) commitHint = t('commitHintWorkflow', { operations: workflowText(t, status.inProgress) })
       else if (conflicts) commitHint = t('commitHintConflicts')
       else if (busy) commitHint = t('commitHintBusy')
+      else if (hasPendingPush) commitHint = t('pushRetryHint')
       else if (selectedCount === 0) commitHint = t('commitHintNoSelection')
-      else if (selectedUnstaged > 0) commitHint = t('commitHintNeedStage', { count: selectedUnstaged })
       else if (draft.trim() === '') commitHint = t('commitHintMessage')
-      else commitHint = t('commitSelectedHint', { name: repo.name, count: selectedStaged })
+      else commitHint = t('commitSelectedHint', { name: repo.name, count: selectedCount })
 
-      let generationHint = null
-      let generationErrorText = null
-      let generationDiagnosticText = null
-      if (generationError) generationErrorText = errorText(t, generationError)
-      else if (generationInfo) generationHint = t(generationInfo.key, generationInfo.params || {})
-      else if (workflowLocked || conflicts) generationHint = t('generateHintWorkflow')
-      else if (selectedCount === 0) generationHint = t('generateHintNoSelection')
-      else if (busy) generationHint = t('generateHintBusy')
-      if (generationError && generationError.details && generationError.details.diagnostic) {
-        generationDiagnosticText = diagnosticText(t, generationError.details.diagnostic)
+      const pushInfo = pushState && pushState.data ? pushState.data : null
+      const pushRefreshing = Boolean(pushState && pushState.loading)
+      const pushLoading = pushRefreshing && !pushInfo
+      const pushError = pushState && pushState.error
+      const resolvedPush = resolveClientPushChoice(pushInfo, pushRemote)
+      let pushControl = null
+      let pushHint = ''
+      if (pushError) {
+        pushHint = errorText(t, pushError)
+        pushControl = h('div', { className: 'gm-push-box gm-push-warning', role: 'alert' }, pushHint)
+      } else if (pushLoading) {
+        pushHint = t('pushLoading')
+        pushControl = h('div', { className: 'gm-push-box gm-push-status' }, pushHint)
+      } else if (pushInfo) {
+        const upstreamTarget = pushInfo.upstreamTarget
+        const remoteTargets = Array.isArray(pushInfo.remoteTargets) ? pushInfo.remoteTargets : []
+        if (upstreamTarget) {
+          pushHint = pushAheadText(t, pushInfo, upstreamTarget)
+          pushControl = h('div', { className: 'gm-push-box' },
+            h('div', { className: 'gm-push-target' },
+              h('span', { className: 'gm-push-label' }, t('pushTargetLabel')),
+              h('span', { className: 'gm-push-ref' }, upstreamTarget.remote + ' / ' + (upstreamTarget.remoteBranch || upstreamTarget.branchName)),
+            ),
+            h('div', { className: 'gm-push-detail', title: pushAheadText(t, pushInfo, upstreamTarget, true) }, pushAheadText(t, pushInfo, upstreamTarget, true)),
+          )
+        } else if (remoteTargets.length > 0) {
+          pushControl = h('div', { className: 'gm-push-box' },
+            h('div', { className: 'gm-push-target' },
+              h('span', { className: 'gm-push-label' }, t('pushTargetLabel')),
+              h('select', {
+                className: 'gm-push-remote-select',
+                value: pushRemote || '',
+                disabled: Boolean(busy),
+                'aria-label': t('pushTargetLabel'),
+                title: t('pushChooseRemote'),
+                onChange: (event) => onPushRemoteChange(event.target.value),
+              }, [
+                h('option', { key: 'placeholder', value: '' }, t('pushRemotePlaceholder')),
+                ...remoteTargets.map((item) => h('option', { key: item.remote, value: item.remote }, item.remote)),
+              ]),
+              resolvedPush ? h('span', { className: 'gm-push-ref' }, resolvedPush.target.remote + ' / ' + (resolvedPush.target.remoteBranch || resolvedPush.target.branchName)) : null,
+            ),
+            h('div', { className: 'gm-push-detail' }, resolvedPush
+              ? pushAheadText(t, pushInfo, resolvedPush.target, true)
+              : t('pushChooseRemote') + ' · ' + t('pushTargetBranch', { branch: pushInfo.branch && pushInfo.branch.name ? pushInfo.branch.name : '' })),
+          )
+          pushHint = resolvedPush ? pushAheadText(t, pushInfo, resolvedPush.target) : t('pushChooseRemote')
+        } else {
+          let unavailableKey = 'pushUnavailableGeneral'
+          if (pushInfo.reason === 'detached-head' || pushInfo.reason === 'invalid-branch' || pushInfo.reason === 'branch-unreadable') unavailableKey = 'pushUnavailableDetached'
+          else if (pushInfo.reason === 'no-usable-remote') unavailableKey = 'pushUnavailableNoRemote'
+          pushHint = t(unavailableKey)
+          pushControl = h('div', { className: 'gm-push-box gm-push-warning' }, pushHint)
+        }
       }
-      const modelLabel = generationMeta
-        ? generationMeta.available && generationMeta.provider && generationMeta.model
-          ? t('generateModelLabel', { provider: generationMeta.provider, model: generationMeta.model })
-          : t('generateModelUnavailable')
-        : null
+      const pushDisabled = Boolean(commitBlocked || !resolvedPush || pushRefreshing)
+      const pushTitle = commitBlocked ? commitHint : !resolvedPush ? (pushHint || t('pushUnavailableGeneral')) : pushRefreshing ? t('pushLoading') : pushHint
+
+      let retryBox = null
+      if (pushPending) {
+        const short = (pushPending.commit || '').slice(0, 7)
+        const retry = resolveRetryPushChoice(pushPending, pushInfo, pushRemote)
+        const target = (retry && retry.target) || pushPending.target || {}
+        const reason = errorText(t, { code: pushPending.code, message: pushPending.message })
+        const needsRefresh = Boolean(pushPending.needsRefresh && !pushPending.refreshDone)
+        const waitingTarget = Boolean(!needsRefresh && pushPending.needsRefresh && retry && !retry.ready)
+        const unavailable = Boolean(pushPending.needsRefresh && pushPending.refreshDone && retry && retry.unavailable)
+        const confirmChanged = Boolean(retry && retry.ready && retry.targetChanged)
+        const retryWaiting = Boolean(needsRefresh || waitingTarget || unavailable || pushRefreshing)
+        const hint = needsRefresh
+          ? t('pushNeedsRefresh')
+          : unavailable
+            ? t('pushRetryTargetUnavailable')
+            : waitingTarget || pushRefreshing
+              ? t('pushLoading')
+              : confirmChanged ? t('pushRetryTargetChanged') : t('pushRetryHint')
+        const retryLabel = busyAction === 'retryPush'
+          ? t('retryingPush')
+          : confirmChanged ? t('pushRetryConfirmButton') : t('pushRetryButton')
+        retryBox = h('div', { className: 'gm-push-retry', role: 'alert' },
+          h('div', { className: 'gm-push-retry-head' },
+            h('span', { className: 'gm-push-retry-title' }, t('pushFailureNotice', { name: repo.name, short, reason })),
+            h('button', {
+              type: 'button', className: 'gm-icon-btn gm-push-retry-dismiss', 'aria-label': t('dismiss'), title: t('dismiss'),
+              disabled: Boolean(busy), onClick: onDismissPushPending,
+            }, '×'),
+          ),
+          h('p', { className: 'gm-push-retry-meta' }, t('pushRetrySummary', { short, remote: target.remote || '?', branch: target.remoteBranch || target.branchName || '?' })),
+          pushPending.existingAhead > 0
+            ? h('p', { className: 'gm-push-retry-meta' }, t('pushRetryExisting', { count: pushPending.existingAhead }))
+            : null,
+          h('p', { className: 'gm-push-retry-hint' }, hint),
+          h('button', {
+            type: 'button', className: 'gm-btn gm-btn-sm gm-push-btn gm-retry-push-btn',
+            disabled: Boolean(busy || retryWaiting || !retry || !retry.ready), onClick: onRetryPush,
+          }, retryLabel),
+        )
+      }
 
       const textareaId = 'gm-commit-' + repo.id
       const noteId = 'gm-generate-note-' + repo.id
-      return h('div', { className: 'gm-commit gm-composer' },
+      const selectId = 'gm-model-' + repo.id
+      return h('div', { ref: rootRef, className: 'gm-commit gm-composer', 'data-active-repo': repo.name },
         h('div', { className: 'gm-compose-head' },
           h('div', { className: 'gm-compose-title' },
             h('label', { className: 'gm-commit-label', htmlFor: textareaId }, t('commitLabel')),
             h('span', { className: 'gm-selected-pill' }, t('selectedCount', { count: selectedCount })),
           ),
-          h('div', { className: 'gm-generate-cluster' },
-            modelLabel
-              ? h('span', {
-                className: 'gm-generate-model' + (generationMeta && generationMeta.available ? '' : ' gm-generate-model-off'),
-                title: modelLabel,
-              }, modelLabel)
-              : null,
-            h('button', {
-              type: 'button',
-              className: 'gm-btn gm-btn-sm gm-generate-btn',
-              disabled: generateBlocked,
-              onClick: onGenerate,
-              'aria-describedby': noteId,
-              title: generateBlocked ? (generationHint || t('generateHintNoSelection')) : t('generatePrivacyDetail'),
-            },
-            generating ? h('span', { className: 'gm-loading-dot', 'aria-hidden': 'true' }) : null,
-            generating ? t('generatingCommitMessage') : t('generateCommitMessage'),
+          h('div', { className: 'gm-model-control' },
+            h('select', {
+              id: selectId,
+              className: 'gm-model-select',
+              value: selectedModelValue,
+              disabled: Boolean(busy),
+              'aria-label': t('generateModelSelect'),
+              title: t('generateModelSelect'),
+              onChange: (event) => {
+                const value = event.target.value
+                if (value === '') { onModelChange(null); return }
+                try {
+                  const parsed = JSON.parse(value)
+                  if (Array.isArray(parsed) && parsed.length === 2 && parsed.every((item) => typeof item === 'string' && item !== '')) {
+                    onModelChange({ provider: parsed[0], model: parsed[1] })
+                  }
+                } catch {
+                  // Ignore an unrecognized option value.
+                }
+              },
+            }, [
+              h('option', { key: 'default', value: '' }, t('generateModelFollowDefault')),
+              savedModelOption,
+              ...providers.map((provider) => h('optgroup', {
+                key: provider.id,
+                label: provider.name && provider.name !== provider.id ? provider.name + ' · ' + provider.id : provider.id,
+              }, provider.models.map((model) => h('option', {
+                key: provider.id + '\u0000' + model.id,
+                value: JSON.stringify([provider.id, model.id]),
+              }, model.name && model.name !== model.id ? model.name + ' (' + model.id + ')' : model.id)))),
+            ]),
+            h('span', { className: 'gm-model-state ' + (modelAvailable ? 'gm-model-available' : 'gm-model-unavailable') },
+              h('span', { className: 'gm-model-dot', 'aria-hidden': 'true' }),
+              modelStateLabel,
             ),
           ),
         ),
-        h('p', { id: noteId, className: 'gm-generate-note', title: t('generatePrivacyDetail') }, t('generatePrivacyNote')),
+        h('div', { className: 'gm-model-effective', title: effectiveModelLabel }, effectiveModelLabel),
+        modelReset
+          ? h('p', { className: 'gm-model-note', role: 'status' }, t('generateModelReset'))
+          : catalogUnavailable ? h('p', { className: 'gm-model-note', role: 'status' }, t('generateCatalogUnavailable')) : null,
         h('textarea', {
           id: textareaId,
           className: 'gm-textarea gm-compose-textarea',
           rows: 2,
           value: draft,
-          disabled: Boolean(busyAction === 'commit'),
+          disabled: Boolean(busy),
           placeholder: t('commitPlaceholder'),
           'aria-describedby': noteId,
           onChange: (event) => onDraftChange(event.target.value),
         }),
+        h('div', { className: 'gm-generate-row' },
+          h('span', {
+            className: 'gm-generate-scope' + (scopeKind === 'current' ? ' gm-scope-current' : scopeKind === 'selected' ? ' gm-scope-selected' : ' gm-scope-none'),
+            title: scopeTitle,
+          }, scopeLabel),
+          h('button', {
+            type: 'button',
+            className: 'gm-btn gm-btn-sm gm-generate-btn',
+            disabled: generateBlocked,
+            onClick: onGenerate,
+            'aria-describedby': noteId,
+            title: generateBlocked
+              ? (generationHint || (scopeKind && !modelAvailable ? t('generateHintModelUnavailable') : t('generateHintNoScope')))
+              : t('generatePrivacyDetail'),
+          },
+          generating ? h('span', { className: 'gm-loading-dot', 'aria-hidden': 'true' }) : null,
+          generating ? t('generatingCommitMessage') : t('generateCommitMessage'),
+          ),
+        ),
+        previewOutsideSelection && scopeKind === 'selected'
+          ? h('p', { className: 'gm-scope-note' }, t('generatePreviewNote'))
+          : null,
         generationErrorText
           ? h('div', { className: 'gm-generate-feedback gm-generate-error', role: 'alert' },
             h('p', { className: 'gm-generate-status' }, generationErrorText),
@@ -1189,43 +1615,62 @@ window.__ModuleLoader__.load({
               ? h('p', { className: 'gm-generate-diagnostic' }, generationDiagnosticText)
               : null,
           )
-          : generationHint
-            ? h('p', { className: 'gm-generate-status', role: 'status' }, generationHint)
+          : generationInfoText || generationHint
+            ? h('p', { className: 'gm-generate-status', role: 'status' }, generationInfoText || generationHint)
             : null,
+        h('p', { id: noteId, className: 'gm-generate-note', title: t('generatePrivacyDetail') }, t('generatePrivacyNote')),
         h('div', { className: 'gm-compose-actions' },
-          h('div', { className: 'gm-compose-secondary' },
-            h('button', {
-              type: 'button', className: 'gm-btn gm-btn-sm gm-stage-selected',
-              disabled: stageSelectedDisabled,
-              onClick: onStageSelected,
-              title: selectedUnstaged > 0 ? t('selectionSourceUnstaged') : t('generateHintNoSelection'),
-            }, busyAction === 'stageSelected' ? t('stagingSelected') : t('stageSelected') + (selectedUnstaged > 0 ? ' (' + selectedUnstaged + ')' : '')),
-            h('button', {
-              type: 'button', className: 'gm-btn gm-btn-sm',
-              disabled: busy || status.counts.unstaged + status.counts.untracked === 0,
-              onClick: onStageAll,
-            }, t('stageAll')),
-            h('button', {
-              type: 'button', className: 'gm-btn gm-btn-sm',
-              disabled: busy || status.counts.staged === 0,
-              onClick: onUnstageAll,
-            }, t('unstageAll')),
-          ),
           h('button', {
             type: 'button', className: 'gm-btn gm-btn-primary gm-commit-btn',
             disabled: commitBlocked, onClick: onCommit,
             title: commitBlocked ? commitHint : t('commitSelected'),
           }, busyAction === 'commit' ? t('committing') : t('commitSelected') + (selectedCount > 0 ? ' (' + selectedCount + ')' : '')),
+          h('button', {
+            type: 'button', className: 'gm-btn gm-push-btn gm-commit-push-btn',
+            disabled: Boolean(commitBlocked || pushDisabled), onClick: onCommitAndPush,
+            title: pushTitle,
+          }, busyAction === 'commitAndPush' ? t('committingAndPushing') : t('commitAndPush') + (selectedCount > 0 ? ' (' + selectedCount + ')' : '')),
+          h('details', { className: 'gm-compose-more' },
+            h('summary', { className: 'gm-more-btn gm-compose-more-btn', title: t('moreActions') }, t('moreActions')),
+            h('div', { className: 'gm-more-menu gm-compose-more-menu' },
+              h('button', {
+                type: 'button', className: 'gm-more-item',
+                disabled: Boolean(busy || selectedUnstaged === 0),
+                onClick: (event) => {
+                  const details = event.currentTarget.closest('details')
+                  if (details) details.open = false
+                  onStageSelected()
+                },
+              }, busyAction === 'stageSelected' ? t('stagingSelected') : t('stageSelected') + (selectedUnstaged > 0 ? ' (' + selectedUnstaged + ')' : '')),
+              h('button', {
+                type: 'button', className: 'gm-more-item',
+                disabled: Boolean(busy || status.counts.unstaged + status.counts.untracked === 0),
+                onClick: (event) => {
+                  const details = event.currentTarget.closest('details')
+                  if (details) details.open = false
+                  onStageAll()
+                },
+              }, t('stageAll')),
+              h('button', {
+                type: 'button', className: 'gm-more-item',
+                disabled: Boolean(busy || status.counts.staged === 0),
+                onClick: (event) => {
+                  const details = event.currentTarget.closest('details')
+                  if (details) details.open = false
+                  onUnstageAll()
+                },
+              }, t('unstageAll')),
+            ),
+          ),
         ),
+        pushControl,
+        retryBox,
         h('p', { className: 'gm-commit-hint' }, commitHint),
       )
     }
 
     function ChangeDetail(props) {
-      const {
-        repo, status, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
-        generationMeta, onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
-      } = props
+      const { repo, status, t, diffSel, diffStates } = props
       const diffEntry = diffSel
         ? status.entries.find((entry) => entry.kind === diffSel.group && entry.key === diffSel.key)
         : null
@@ -1247,21 +1692,14 @@ window.__ModuleLoader__.load({
               h('p', null, t('selectFileForDiff')),
             ),
         ),
-        h(CommitComposer, {
-          repo, status, t, busy, busyAction, draft, selected, generation,
-          generationMeta,
-          onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
-        }),
       )
     }
 
     function WorkbenchDetail(props) {
       const {
-        repo, activeTab, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
-        generationMeta, logState, logSelected, branchState,
+        repo, activeTab, t, diffSel, diffStates, logState, logSelected, branchState,
         detailRef, actionError,
-        onTabChange, onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
-        onRefreshLog, onSelectCommit, onSelectCommitFile, onRefreshBranches, onRetryRepo,
+        onTabChange, onRefreshLog, onSelectCommit, onSelectCommitFile, onRefreshBranches, onRetryRepo,
       } = props
       const status = repo.status
       const tabs = status
@@ -1280,11 +1718,7 @@ window.__ModuleLoader__.load({
         } else if (activeTab === 'branches') {
           body = h(BranchesTab, { repo, t, branchState, onRefreshBranches })
         } else {
-          body = h(ChangeDetail, {
-            repo, status, t, busy, busyAction, draft, diffSel, diffStates, selected, generation,
-            generationMeta,
-            onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll, onCommit,
-          })
+          body = h(ChangeDetail, { repo, status, t, diffSel, diffStates })
         }
       }
       return h('section', { ref: detailRef, className: 'gm-detail-pane', 'data-active-repo': repo.name, 'aria-label': t('detailsPaneLabel') },
@@ -1551,9 +1985,16 @@ window.__ModuleLoader__.load({
       const [logSelected, setLogSelected] = useState({})
       const [branchByRepo, setBranchByRepo] = useState({})
       const [notice, setNotice] = useState(null)
+      const [generationCatalog, setGenerationCatalog] = useState(null)
+      const [selectedModel, setSelectedModel] = useState(() => readStoredGenerationModel())
+      const [modelReset, setModelReset] = useState(false)
+      const [pushInfoByRepo, setPushInfoByRepo] = useState({})
+      const [pushRemoteByRepo, setPushRemoteByRepo] = useState({})
+      const [pushPendingByRepo, setPushPendingByRepo] = useState({})
 
       const busyRef = useRef(new Set())
       const detailRef = useRef(null)
+      const composerRef = useRef(null)
       const scanSeqRef = useRef(0)
       const scanAbortRef = useRef(null)
       const autoExpandedRef = useRef(false)
@@ -1568,8 +2009,15 @@ window.__ModuleLoader__.load({
       const draftsRef = useRef({})
       const selectionRef = useRef({})
       const selectedWorkspaceRef = useRef(selectedWorkspaceId)
+      const selectedModelRef = useRef(selectedModel)
+      const diffSelRef = useRef(diffSel)
+      const activeRepoRef = useRef(null)
+      const generationCatalogSeqRef = useRef(0)
+      const pushInfoSeqRef = useRef({})
       const tRef = useRef(t)
       selectedWorkspaceRef.current = selectedWorkspaceId
+      selectedModelRef.current = selectedModel
+      diffSelRef.current = diffSel
       tRef.current = t
 
       const updateDraft = useCallback((repoId, value) => {
@@ -1661,6 +2109,119 @@ window.__ModuleLoader__.load({
         branchSeqRef.current[repoId] = (branchSeqRef.current[repoId] ?? 0) + 1
       }, [])
 
+      function clearInFlightGenerationsForModelChange() {
+        for (const repoId of Object.keys(genSeqRef.current)) genSeqRef.current[repoId] += 1
+        generatingRef.current.clear()
+        setGenerationByRepo((previous) => {
+          let changed = false
+          const next = {}
+          for (const [repoId, state] of Object.entries(previous)) {
+            if (state && state.loading) {
+              changed = true
+              next[repoId] = { loading: false, error: null, info: { key: 'generateDiscarded' } }
+            } else {
+              next[repoId] = state
+            }
+          }
+          return changed ? next : previous
+        })
+      }
+
+      async function loadGenerationCatalog() {
+        const seq = generationCatalogSeqRef.current + 1
+        generationCatalogSeqRef.current = seq
+        try {
+          const data = await request({ action: 'generationModels' })
+          if (seq !== generationCatalogSeqRef.current) return
+          setGenerationCatalog(data && typeof data === 'object'
+            ? data
+            : { default: { available: false, provider: null, model: null }, providers: [], catalogAvailable: false })
+        } catch (error) {
+          if (seq !== generationCatalogSeqRef.current) return
+          setGenerationCatalog({ default: { available: false, provider: null, model: null }, providers: [], catalogAvailable: false })
+        }
+      }
+
+      useEffect(() => {
+        loadGenerationCatalog()
+        return () => { generationCatalogSeqRef.current += 1 }
+      }, [])
+
+      useEffect(() => {
+        // A failed catalog read is not evidence that a saved model was
+        // removed. Only a successfully loaded catalog may reset the preference.
+        if (!generationCatalog || generationCatalog.catalogAvailable !== true) return
+        const current = selectedModelRef.current
+        if (!current) return
+        const providers = Array.isArray(generationCatalog.providers) ? generationCatalog.providers : []
+        const listed = providers.some((provider) => provider.id === current.provider &&
+          Array.isArray(provider.models) && provider.models.some((model) => model.id === current.model))
+        if (listed) return
+        selectedModelRef.current = null
+        setSelectedModel(null)
+        storeGenerationModel(null)
+        setModelReset(true)
+        clearInFlightGenerationsForModelChange()
+      }, [generationCatalog])
+
+      function handleModelChange(model) {
+        const normalized = model && typeof model.provider === 'string' && typeof model.model === 'string'
+          ? { provider: model.provider, model: model.model }
+          : null
+        const previous = selectedModelRef.current
+        const changed = (previous ? JSON.stringify([previous.provider, previous.model]) : '') !==
+          (normalized ? JSON.stringify([normalized.provider, normalized.model]) : '')
+        selectedModelRef.current = normalized
+        setSelectedModel(normalized)
+        storeGenerationModel(normalized)
+        setModelReset(false)
+        if (changed) clearInFlightGenerationsForModelChange()
+      }
+
+      function handlePushRemoteChange(repoId, remote) {
+        setPushRemoteByRepo((previous) => {
+          const next = { ...previous }
+          if (!remote) delete next[repoId]
+          else next[repoId] = remote
+          return next
+        })
+      }
+
+      function handleDismissPushPending(repoId) {
+        if (busyRef.current.has(repoId)) return
+        setPushPendingByRepo((previous) => omitKey(previous, repoId))
+      }
+
+      async function loadPushInfo(repoId) {
+        const workspaceId = selectedWorkspaceRef.current
+        if (!workspaceId) return
+        const seq = (pushInfoSeqRef.current[repoId] ?? 0) + 1
+        pushInfoSeqRef.current[repoId] = seq
+        setPushInfoByRepo((previous) => ({
+          ...previous,
+          [repoId]: {
+            ...(previous[repoId] && previous[repoId].data ? { data: previous[repoId].data } : {}),
+            loading: true,
+            error: null,
+          },
+        }))
+        try {
+          const data = await request({ action: 'pushInfo', workspaceId, repoId })
+          if (seq !== pushInfoSeqRef.current[repoId] || selectedWorkspaceRef.current !== workspaceId) return
+          setPushInfoByRepo((previous) => ({ ...previous, [repoId]: { loading: false, error: null, data } }))
+        } catch (error) {
+          if (seq !== pushInfoSeqRef.current[repoId] || selectedWorkspaceRef.current !== workspaceId || (error && error.name === 'AbortError')) return
+          setPushInfoByRepo((previous) => ({
+            ...previous,
+            [repoId]: {
+              loading: false,
+              error: error instanceof UiError ? error : new UiError('INTERNAL', error && error.message),
+              data: null,
+            },
+          }))
+        }
+      }
+
       useEffect(() => {
         if (selectedWorkspaceId && workspaceItems.some((workspace) => workspace.workspaceId === selectedWorkspaceId)) return
         if (workspaceItems.length === 0) {
@@ -1733,6 +2294,11 @@ window.__ModuleLoader__.load({
         clearSelections()
         clearGeneration()
         clearAllDerived()
+        for (const key of Object.keys(pushInfoSeqRef.current)) pushInfoSeqRef.current[key] += 1
+        setPushInfoByRepo({})
+        setPushRemoteByRepo({})
+        setPushPendingByRepo({})
+        setModelReset(false)
         loadWorkspace(selectedWorkspaceId, false, true)
         return () => {
           if (scanAbortRef.current) scanAbortRef.current.abort()
@@ -1754,7 +2320,20 @@ window.__ModuleLoader__.load({
         if (!workspaceId) return
         clearAllDerived()
         setNotice(null)
+        loadGenerationCatalog()
         await loadWorkspace(workspaceId, true, false)
+        if (selectedWorkspaceRef.current !== workspaceId) return
+        const freshRepoId = activeRepoRef.current
+        if (!freshRepoId) return
+        // Fetch the freshly resolved push target before allowing a re-confirmation
+        // retry, so the old confirmation token can never be reused after refresh.
+        await loadPushInfo(freshRepoId)
+        if (selectedWorkspaceRef.current !== workspaceId) return
+        setPushPendingByRepo((previous) => {
+          const pending = previous[freshRepoId]
+          if (!pending || !pending.needsRefresh || pending.refreshDone) return previous
+          return { ...previous, [freshRepoId]: { ...pending, refreshDone: true } }
+        })
       }
 
       function handleOpenFile(repo, group, entry) {
@@ -1766,9 +2345,9 @@ window.__ModuleLoader__.load({
         if (!closing && typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
             window.matchMedia('(max-width: 1039px)').matches) {
           window.requestAnimationFrame(() => {
-            if (!detailRef.current || typeof detailRef.current.scrollIntoView !== 'function') return
-            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            detailRef.current.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+            const focusTarget = composerRef.current || detailRef.current
+            if (!focusTarget || typeof focusTarget.scrollIntoView !== 'function') return
+            focusTarget.scrollIntoView({ block: 'start', behavior: 'auto' })
           })
         }
       }
@@ -1788,6 +2367,14 @@ window.__ModuleLoader__.load({
       }, [visibleRepos, activeRepoId])
       const changedCount = repositories.filter((repo) => repo.error || (repo.status && repo.status.counts.total > 0)).length
       const activeRepo = visibleRepos.find((repo) => repo.id === activeRepoId) || visibleRepos[0] || null
+      const activePreview = activeRepo && activeRepo.status && diffSel[activeRepo.id]
+        ? activeRepo.status.entries.find((entry) => entry.kind === diffSel[activeRepo.id].group && entry.key === diffSel[activeRepo.id].key) || null
+        : null
+      activeRepoRef.current = activeRepo ? activeRepo.id : null
+      useEffect(() => {
+        if (!selectedWorkspaceId || !activeRepo || !activeRepo.status) return
+        loadPushInfo(activeRepo.id)
+      }, [selectedWorkspaceId, activeRepoId, activeRepo ? activeRepo.id : null, currentScan])
 
       function handleToggle(repoId) {
         setExpanded((previous) => {
@@ -1978,8 +2565,11 @@ window.__ModuleLoader__.load({
           const failure = error instanceof UiError ? error : new UiError('INTERNAL', error && error.message)
           setActionErrors((previous) => ({ ...previous, [repo.id]: failure }))
           setNotice({ kind: 'error', text: errorText(tRef.current, failure) })
+          if (failure.code === 'STALE_HEAD' || failure.code === 'STALE_PUSH_TARGET') {
+            setPushPendingByRepo((previous) => omitKey(previous, repo.id))
+          }
           if ([
-            'STALE_HEAD', 'STALE_INDEX', 'ENTRY_MISSING', 'TARGET_CHANGED',
+            'STALE_HEAD', 'STALE_INDEX', 'ENTRY_MISSING', 'TARGET_CHANGED', 'STALE_PUSH_TARGET',
             'SELECTION_CONFLICT', 'SELECTION_INVALID', 'SELECTION_NOT_ALLOWED', 'STAGE_SELECTED_FIRST',
           ].includes(failure.code)) {
             clearRepoDerived(repo.id)
@@ -2090,21 +2680,47 @@ window.__ModuleLoader__.load({
         if (!repo.status || busyRef.current.has(repo.id) || generatingRef.current.has(repo.id)) return
         const workspaceId = selectedWorkspaceRef.current
         if (!workspaceId) return
-        const selected = effectiveSelection(repo, selectionRef.current[repo.id]).map((ref) => ({ group: ref.group, key: ref.key }))
-        if (selected.length === 0) return
+        const chosen = effectiveSelection(repo, selectionRef.current[repo.id]).map((ref) => ({ group: ref.group, key: ref.key }))
+        let scope = chosen
+        let scopeKind = 'selected'
+        if (scope.length === 0) {
+          const preview = diffSelRef.current[repo.id]
+          if (!preview) return
+          const entry = repo.status.entries.find((candidate) => candidate.kind === preview.group && candidate.key === preview.key)
+          if (!entry || entry.kind === 'conflict') return
+          scope = [{ group: entry.kind, key: entry.key }]
+          scopeKind = 'current'
+        }
         const draftAtStart = draftsRef.current[repo.id] || ''
-        const selectionAtStart = selectionSignature(selected)
+        const scopeAtStart = selectionSignature(scope)
+        const modelAtStart = selectedModelRef.current
+        const modelSignatureAtStart = modelAtStart ? JSON.stringify([modelAtStart.provider, modelAtStart.model]) : ''
         const seq = (genSeqRef.current[repo.id] ?? 0) + 1
         genSeqRef.current[repo.id] = seq
         generatingRef.current.add(repo.id)
         setGenerationByRepo((previous) => ({ ...previous, [repo.id]: { loading: true, error: null, info: null } }))
         const language = props.getLanguage ? (props.getLanguage() === 'zh' ? 'zh' : 'en') : 'en'
         try {
-          const result = await request({ action: 'generateCommitMessage', workspaceId, repoId: repo.id, selected, language })
+          const result = await request({
+            action: 'generateCommitMessage',
+            workspaceId,
+            repoId: repo.id,
+            selected: scope,
+            language,
+            ...(modelAtStart ? { model: { provider: modelAtStart.provider, model: modelAtStart.model } } : {}),
+          })
           if (seq !== genSeqRef.current[repo.id] || selectedWorkspaceRef.current !== workspaceId) return
           const draftChanged = (draftsRef.current[repo.id] || '') !== draftAtStart
-          const selectionChanged = selectionSignature(selectionRef.current[repo.id]) !== selectionAtStart
-          if (draftChanged || selectionChanged) {
+          const selectedNow = selectionRef.current[repo.id] || []
+          const previewNow = diffSelRef.current[repo.id]
+          const scopeNow = selectedNow.length > 0
+            ? selectedNow
+            : previewNow ? [{ group: previewNow.group, key: previewNow.key }] : []
+          const scopeChanged = selectionSignature(scopeNow) !== scopeAtStart
+          const modelNow = selectedModelRef.current
+          const modelChanged = (modelNow ? JSON.stringify([modelNow.provider, modelNow.model]) : '') !== modelSignatureAtStart
+          const repoChanged = activeRepoRef.current !== repo.id
+          if (draftChanged || scopeChanged || modelChanged || repoChanged) {
             setGenerationByRepo((previous) => ({
               ...previous,
               [repo.id]: { loading: false, error: null, info: { key: 'generateDiscarded' } },
@@ -2112,15 +2728,14 @@ window.__ModuleLoader__.load({
             return
           }
           updateDraft(repo.id, result.message)
+          const info = scopeKind === 'current'
+            ? { key: 'generateSuccessCurrent' }
+            : result.skippedCount > 0
+              ? { key: 'generateSkipped', params: { count: result.skippedCount } }
+              : { key: 'generateSuccess', params: { count: result.includedCount } }
           setGenerationByRepo((previous) => ({
             ...previous,
-            [repo.id]: {
-              loading: false,
-              error: null,
-              info: result.skippedCount > 0
-                ? { key: 'generateSkipped', params: { count: result.skippedCount } }
-                : { key: 'generateSuccess', params: { count: result.includedCount } },
-            },
+            [repo.id]: { loading: false, error: null, info },
           }))
         } catch (error) {
           if (seq !== genSeqRef.current[repo.id] || selectedWorkspaceRef.current !== workspaceId || (error && error.name === 'AbortError')) return
@@ -2134,14 +2749,26 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function handleCommit(repo) {
+      function applyResultStatus(targetId, workspaceId, result) {
+        if (!result || !result.status || selectedWorkspaceRef.current !== workspaceId) return false
+        const nextView = result.status
+        if (!nextView || nextView.id !== targetId) return false
+        setScan((previous) => {
+          if (!previous || previous.workspace.id !== workspaceId) return previous
+          return { ...previous, repositories: previous.repositories.map((item) => item.id === nextView.id ? nextView : item) }
+        })
+        return true
+      }
+
+      async function handleCommit(repo) {
         const draft = draftsRef.current[repo.id] || ''
         const status = repo.status
         const selected = effectiveSelection(repo, selectionRef.current[repo.id]).map((ref) => ({ group: ref.group, key: ref.key }))
         if (!status || selected.length === 0) return
         return runRepoAction(repo, 'commit', async (target, workspaceId) => {
+          setPushPendingByRepo((previous) => omitKey(previous, target.id))
           const result = await request({
-            action: 'commit',
+            action: 'commitSelected',
             workspaceId,
             repoId: target.id,
             message: draft,
@@ -2152,27 +2779,189 @@ window.__ModuleLoader__.load({
           updateDraft(target.id, '')
           setRepoSelection(target.id, [])
           setGenerationByRepo((previous) => omitKey(previous, target.id))
-          if (selectedWorkspaceRef.current !== workspaceId) return
           mutationSeqRef.current += 1
+          if (selectedWorkspaceRef.current !== workspaceId) return
+          const oid = (result.committed && result.committed.oid) || ''
+          const warning = result.commitWarning || (result.committed && result.committed.warning)
           if (result.status) {
-            setScan((previous) => {
-              if (!previous || previous.workspace.id !== workspaceId) return previous
-              return { ...previous, repositories: previous.repositories.map((item) => item.id === result.status.id ? result.status : item) }
-            })
+            applyResultStatus(target.id, workspaceId, result)
             clearRepoDerived(target.id)
-            setNotice({
-              kind: 'success',
-              text: tRef.current('commitSuccess', { name: target.name, subject: result.committed.subject || '' }),
-            })
           } else {
             const refreshError = new UiError(
               (result.refreshError && result.refreshError.code) || 'INTERNAL',
               result.refreshError && result.refreshError.message,
             )
             setActionErrors((previous) => ({ ...previous, [target.id]: refreshError }))
-            setNotice({ kind: 'warning', text: tRef.current('commitRefreshWarning') })
             clearRepoDerived(target.id)
             await loadWorkspace(workspaceId, true, false)
+            setNotice({ kind: 'warning', text: tRef.current('commitRefreshWarning') })
+            return
+          }
+          if (result.indexSynchronized === false || result.indexSyncError) {
+            setNotice({ kind: 'warning', text: tRef.current('commitIndexWarning', { name: target.name, short: oid.slice(0, 7) }) })
+          } else if (warning) {
+            setNotice({ kind: 'warning', text: tRef.current('commitHookWarning', { name: target.name, subject: (result.committed && result.committed.subject) || '' }) })
+          } else {
+            setNotice({ kind: 'success', text: tRef.current('commitSuccess', { name: target.name, subject: (result.committed && result.committed.subject) || '' }) })
+          }
+        })
+      }
+
+      function pushReasonText(push) {
+        if (!push) return ''
+        return errorText(tRef.current, { code: push.code, message: push.message })
+      }
+
+      function rememberFailedPush(repoId, committed, push, choice, fallbackTarget) {
+        if (!committed || !committed.oid || !push) return
+        const target = push.target || fallbackTarget || null
+        setPushPendingByRepo((previous) => ({
+          ...previous,
+          [repoId]: {
+            commit: committed.oid,
+            choice,
+            target,
+            code: push.code,
+            message: push.message,
+            needsRefresh: push.needsRefresh === true || push.code === 'PUSH_TARGET_CHANGED',
+            refreshDone: false,
+            ahead: push.ahead ?? null,
+            aheadKnown: push.aheadKnown === true,
+            existingAhead: push.existingAhead ?? null,
+            aheadCommits: push.aheadCommits || [],
+          },
+        }))
+      }
+
+      async function handleCommitAndPush(repo) {
+        const draft = draftsRef.current[repo.id] || ''
+        const status = repo.status
+        const selected = effectiveSelection(repo, selectionRef.current[repo.id]).map((ref) => ({ group: ref.group, key: ref.key }))
+        if (!status || selected.length === 0) return
+        const resolved = resolveClientPushChoice(pushInfoByRepo[repo.id] && pushInfoByRepo[repo.id].data, pushRemoteByRepo[repo.id])
+        if (!resolved) return
+        const choice = resolved.choice
+        return runRepoAction(repo, 'commitAndPush', async (target, workspaceId) => {
+          setPushPendingByRepo((previous) => omitKey(previous, target.id))
+          const result = await request({
+            action: 'commitAndPush',
+            workspaceId,
+            repoId: target.id,
+            message: draft,
+            expectedHead: status.branch.oid,
+            expectedSnapshot: status.stagedSnapshot,
+            selected,
+            push: choice,
+          })
+          const committed = result.committed || null
+          const push = result.push || null
+          if (committed && committed.oid) {
+            updateDraft(target.id, '')
+            setRepoSelection(target.id, [])
+            setGenerationByRepo((previous) => omitKey(previous, target.id))
+          }
+          mutationSeqRef.current += 1
+          if (selectedWorkspaceRef.current !== workspaceId) return
+          if (result.status) {
+            applyResultStatus(target.id, workspaceId, result)
+            clearRepoDerived(target.id)
+          } else {
+            clearRepoDerived(target.id)
+            await loadWorkspace(workspaceId, true, false)
+          }
+          const oid = (committed && committed.oid) || ''
+          const short = oid.slice(0, 7)
+          if (push && push.ok) {
+            const targetInfo = push.target || resolved.target || {}
+            const remote = targetInfo.remote || ''
+            const branch = targetInfo.remoteBranch || targetInfo.branchName || ''
+            if (push.upstreamWarning) {
+              setNotice({ kind: 'warning', text: tRef.current('pushUpstreamWarning', { message: push.upstreamWarning.message || '' }) })
+            } else if (push.aheadKnown && Number(push.existingAhead) > 0) {
+              setNotice({ kind: 'success', text: tRef.current('commitAndPushSuccessAhead', { name: target.name, short, remote, branch, ahead: push.ahead }) })
+            } else {
+              setNotice({ kind: 'success', text: tRef.current('commitAndPushSuccess', { name: target.name, short, remote, branch }) })
+            }
+          } else if (push) {
+            rememberFailedPush(target.id, committed, push, choice, resolved.target)
+            setNotice({
+              kind: 'warning',
+              text: tRef.current('pushFailureNotice', { name: target.name, short, reason: pushReasonText(push) }),
+            })
+            if (result.indexSynchronized === false && result.status) {
+              // The local commit exists, but index reconciliation failed. Refresh once
+              // so the pane reflects the real state; retry still requires explicit Refresh.
+              clearRepoDerived(target.id)
+            }
+          } else if (result.status) {
+            setNotice({ kind: 'success', text: tRef.current('commitSuccess', { name: target.name, subject: (committed && committed.subject) || '' }) })
+          }
+        })
+      }
+
+      async function handleRetryPush(repo) {
+        const pending = pushPendingByRepo[repo.id]
+        const pushState = pushInfoByRepo[repo.id]
+        if (!pending || (pending.needsRefresh && !pending.refreshDone) || (pushState && pushState.loading)) return
+        const resolvedRetry = resolveRetryPushChoice(
+          pending,
+          pushState && pushState.data,
+          pushRemoteByRepo[repo.id] || (pending.target && pending.target.remote) || '',
+        )
+        if (!resolvedRetry || !resolvedRetry.ready) return
+        const retryChoice = resolvedRetry.choice
+        const retryTarget = resolvedRetry.target || pending.target || null
+        return runRepoAction(repo, 'retryPush', async (target, workspaceId) => {
+          const result = await request({
+            action: 'retryPush',
+            workspaceId,
+            repoId: target.id,
+            commit: pending.commit,
+            push: retryChoice,
+          })
+          mutationSeqRef.current += 1
+          if (selectedWorkspaceRef.current !== workspaceId) return
+          if (result.status) {
+            applyResultStatus(target.id, workspaceId, result)
+            clearRepoDerived(target.id)
+          } else {
+            clearRepoDerived(target.id)
+            await loadWorkspace(workspaceId, true, false)
+          }
+          const push = result.push
+          if (push && push.ok) {
+            setPushPendingByRepo((previous) => omitKey(previous, target.id))
+            const targetInfo = push.target || retryTarget || {}
+            const remote = targetInfo.remote || ''
+            const branch = targetInfo.remoteBranch || targetInfo.branchName || ''
+            const short = pending.commit.slice(0, 7)
+            if (push.upstreamWarning) {
+              setNotice({ kind: 'warning', text: tRef.current('pushUpstreamWarning', { message: push.upstreamWarning.message || '' }) })
+            } else if (push.aheadKnown && Number(push.existingAhead) > 0) {
+              setNotice({ kind: 'success', text: tRef.current('pushRetrySuccessAhead', { short, remote, branch }) })
+            } else {
+              setNotice({ kind: 'success', text: tRef.current('pushRetrySuccess', { short, remote, branch }) })
+            }
+          } else if (push) {
+            const targetInfo = push.target || pending.target || {}
+            const updated = {
+              ...pending,
+              choice: retryChoice,
+              target: targetInfo,
+              code: push.code,
+              message: push.message,
+              needsRefresh: push.needsRefresh === true || push.code === 'PUSH_TARGET_CHANGED',
+              refreshDone: false,
+              ahead: push.ahead ?? pending.ahead,
+              aheadKnown: push.aheadKnown === true,
+              existingAhead: push.existingAhead ?? pending.existingAhead,
+              aheadCommits: push.aheadCommits || pending.aheadCommits,
+            }
+            setPushPendingByRepo((previous) => ({ ...previous, [target.id]: updated }))
+            setNotice({
+              kind: 'warning',
+              text: tRef.current('pushFailureNotice', { name: target.name, short: pending.commit.slice(0, 7), reason: pushReasonText(push) }),
+            })
           }
         })
       }
@@ -2196,53 +2985,76 @@ window.__ModuleLoader__.load({
         } else {
           mainContent = h('div', { className: 'gm-workbench' },
             h('aside', { className: 'gm-pane-left', 'aria-label': t('repoListLabel') },
-              currentScan.truncated ? h('p', { className: 'gm-log-note' }, t('truncated')) : null,
-              h('div', { className: 'gm-repo-list gm-nav-list' },
-                visibleRepos.map((repo) => h(RepoNavigatorCard, {
-                  key: repo.id,
-                  repo,
-                  expanded: expanded.has(repo.id),
-                  active: activeRepoId === repo.id,
-                  t,
-                  busy: Boolean(busyRepo[repo.id]),
-                  selected: selectionByRepo[repo.id] || [],
-                  diffSel: diffSel[repo.id] || null,
-                  onActivate: () => setActiveRepoId(repo.id),
-                  onToggleExpand: () => handleToggle(repo.id),
-                  onToggleEntry: (group, entry) => handleToggleEntry(repo, group, entry),
-                  onToggleGroup: (kind) => handleToggleGroup(repo, kind),
-                  onToggleDiff: (group, entry) => handleOpenFile(repo, group, entry),
-                  onStageEntry: (group, key) => handleStageEntry(repo, group, key),
-                  onUnstageEntry: (group, key) => handleUnstageEntry(repo, group, key),
-                  onRetryRepo: handleRefresh,
-                })),
+              h('div', { className: 'gm-pane-left-scroll' },
+                currentScan.truncated ? h('p', { className: 'gm-log-note' }, t('truncated')) : null,
+                h('div', { className: 'gm-repo-list gm-nav-list' },
+                  visibleRepos.map((repo) => h(RepoNavigatorCard, {
+                    key: repo.id,
+                    repo,
+                    expanded: expanded.has(repo.id),
+                    active: activeRepoId === repo.id,
+                    t,
+                    busy: Boolean(busyRepo[repo.id]),
+                    selected: selectionByRepo[repo.id] || [],
+                    diffSel: diffSel[repo.id] || null,
+                    onActivate: () => setActiveRepoId(repo.id),
+                    onToggleExpand: () => handleToggle(repo.id),
+                    onToggleEntry: (group, entry) => handleToggleEntry(repo, group, entry),
+                    onToggleGroup: (kind) => handleToggleGroup(repo, kind),
+                    onToggleDiff: (group, entry) => handleOpenFile(repo, group, entry),
+                    onStageEntry: (group, key) => handleStageEntry(repo, group, key),
+                    onUnstageEntry: (group, key) => handleUnstageEntry(repo, group, key),
+                    onRetryRepo: handleRefresh,
+                  })),
+                ),
               ),
+              activeRepo && activeRepo.status
+                ? h(CommitComposer, {
+                  key: activeRepo.id,
+                  rootRef: composerRef,
+                  repo: activeRepo,
+                  status: activeRepo.status,
+                  t,
+                  busy: Boolean(busyRepo[activeRepo.id]),
+                  busyAction: busyRepo[activeRepo.id] || null,
+                  draft: drafts[activeRepo.id] || '',
+                  selected: selectionByRepo[activeRepo.id] || [],
+                  generation: generationByRepo[activeRepo.id],
+                  previewEntry: activePreview,
+                  generationCatalog,
+                  generationMeta: currentScan.generation,
+                  selectedModel,
+                  modelReset,
+                  onModelChange: handleModelChange,
+                  onDraftChange: (value) => updateDraft(activeRepo.id, value),
+                  onGenerate: () => handleGenerate(activeRepo),
+                  onStageSelected: () => handleStageSelected(activeRepo),
+                  onStageAll: () => handleStageAll(activeRepo),
+                  onUnstageAll: () => handleUnstageAll(activeRepo),
+                  onCommit: () => handleCommit(activeRepo),
+                  onCommitAndPush: () => handleCommitAndPush(activeRepo),
+                  pushState: pushInfoByRepo[activeRepo.id] || null,
+                  pushRemote: pushRemoteByRepo[activeRepo.id] || '',
+                  onPushRemoteChange: (remote) => handlePushRemoteChange(activeRepo.id, remote),
+                  pushPending: pushPendingByRepo[activeRepo.id] || null,
+                  onRetryPush: () => handleRetryPush(activeRepo),
+                  onDismissPushPending: () => handleDismissPushPending(activeRepo.id),
+                })
+                : null,
             ),
             activeRepo
               ? h(WorkbenchDetail, {
                 repo: activeRepo,
                 activeTab: tabByRepo[activeRepo.id] || 'changes',
                 t,
-                busy: Boolean(busyRepo[activeRepo.id]),
-                busyAction: busyRepo[activeRepo.id] || null,
-                draft: drafts[activeRepo.id] || '',
                 diffSel: diffSel[activeRepo.id] || null,
                 diffStates,
-                selected: selectionByRepo[activeRepo.id] || [],
-                generation: generationByRepo[activeRepo.id],
-                generationMeta: currentScan.generation,
                 logState: logByRepo[activeRepo.id],
                 logSelected: logSelected[activeRepo.id],
                 branchState: branchByRepo[activeRepo.id],
                 detailRef,
                 actionError: actionErrors[activeRepo.id] || null,
                 onTabChange: (tab) => handleTabChange(activeRepo, tab),
-                onDraftChange: (value) => updateDraft(activeRepo.id, value),
-                onGenerate: () => handleGenerate(activeRepo),
-                onStageSelected: () => handleStageSelected(activeRepo),
-                onStageAll: () => handleStageAll(activeRepo),
-                onUnstageAll: () => handleUnstageAll(activeRepo),
-                onCommit: () => handleCommit(activeRepo),
                 onRefreshLog: () => loadLog(activeRepo.id, true),
                 onSelectCommit: (repoId, oid) => selectCommit(repoId, oid),
                 onSelectCommitFile: (repoId, commit, key) => selectCommitFile(repoId, commit, key),
@@ -2963,283 +3775,294 @@ window.__ModuleLoader__.load({
   .gm-chevron, .gm-btn { transition: none; }
 }
 
-/* Flat dual-pane workbench */
+/* Compact editor workbench */
 .gm-content-workbench {
   --gm-top-clear: var(--dsh-frame-top-clearance, 0px);
-  max-width: 1460px;
+  --gm-base: var(--dsw-alias-bg-base);
+  --gm-layer1: var(--dsw-alias-bg-layer-1);
+  --gm-layer2: var(--dsw-alias-bg-layer-2);
+  --gm-line: var(--dsw-alias-border-l1);
+  --gm-line2: var(--dsw-alias-border-l2);
+  --gm-text: var(--dsw-alias-label-primary);
+  --gm-muted: var(--dsw-alias-label-secondary);
+  --gm-brand: var(--dsw-alias-brand-primary);
+  --gm-success: var(--dsw-alias-state-success-primary);
+  --gm-error: var(--dsw-alias-state-error-primary);
+  --gm-warn: var(--dsw-alias-state-warn-primary);
+  max-width: none;
   gap: 0;
-  padding: 0 clamp(12px, 2.2vw, 26px) 16px;
+  padding: 0;
 }
 .gm-topbar {
   position: sticky;
   top: 0;
-  z-index: 7;
+  z-index: 10;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 9px;
+  gap: 5px 8px;
   min-height: 45px;
-  padding: calc(8px + var(--gm-top-clear)) 1px 8px;
-  border-bottom: 1px solid var(--dsw-alias-border-l1);
-  background: var(--dsw-alias-bg-base);
+  padding: calc(8px + var(--gm-top-clear)) 14px 8px;
+  border-bottom: 1px solid var(--gm-line);
+  background: var(--gm-base);
 }
-.gm-brand { display: flex; align-items: center; gap: 6px; flex: none; }
-.gm-logo-sm { width: 24px; height: 24px; border-radius: 6px; }
-.gm-topbar-title { margin: 0; color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
-.gm-topbar-controls { display: flex; align-items: center; flex: 1 1 520px; flex-wrap: wrap; gap: 5px 6px; min-width: 0; }
+.gm-brand { display: flex; align-items: center; gap: 5px; flex: none; }
+.gm-logo-sm { width: 22px; height: 22px; border-radius: 5px; }
+.gm-topbar-title { margin: 0; color: var(--gm-text); font-size: 12.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.gm-topbar-controls { display: flex; align-items: center; flex: 1 1 460px; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
 .gm-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.gm-topbar-select { position: relative; flex: 0 1 210px; min-width: 130px; max-width: 250px; }
-.gm-topbar-select-input { width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 11.5px; }
-.gm-topbar-filter { flex: 1 1 170px; max-width: 320px; min-width: 130px; }
-.gm-topbar-filter .gm-filter-input { height: 28px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 11.5px; }
-.gm-topbar .gm-btn-refresh { flex: none; height: 28px; padding: 0 9px; border-radius: 6px; font-size: 11px; }
-.gm-topbar-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-left: auto; min-width: 0; }
-.gm-topbar-nav .gm-btn { height: 26px; padding: 0 6px; border-color: transparent; border-radius: 5px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10.5px; }
-.gm-topbar-nav .gm-btn:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
-.gm-topbar .gm-summary { margin: 0 3px 0 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.4; white-space: nowrap; opacity: 0.85; }
+.gm-topbar-select { position: relative; flex: 0 1 190px; min-width: 120px; max-width: 220px; }
+.gm-topbar-select-input { width: 100%; height: 26px; padding: 0 7px; border: 1px solid var(--gm-line); border-radius: 5px; background: var(--gm-layer1); color: var(--gm-text); font-size: 11px; }
+.gm-topbar-filter { flex: 1 1 150px; max-width: 280px; min-width: 120px; }
+.gm-topbar-filter .gm-filter-input { height: 26px; border: 1px solid var(--gm-line); border-radius: 5px; background: var(--gm-layer1); color: var(--gm-text); font-size: 11px; }
+.gm-topbar .gm-btn-refresh { flex: none; height: 26px; padding: 0 8px; border-radius: 5px; font-size: 10.5px; }
+.gm-topbar-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; margin-left: auto; min-width: 0; }
+.gm-topbar-nav .gm-btn { height: 25px; padding: 0 6px; border-color: transparent; border-radius: 4px; background: transparent; color: var(--gm-muted); font-size: 10px; }
+.gm-topbar-nav .gm-btn:hover:not(:disabled) { background: var(--gm-layer2); border-color: transparent; color: var(--gm-text); }
+.gm-topbar .gm-summary { margin: 0 4px 0 0; color: var(--gm-muted); font-size: 10px; line-height: 1.4; white-space: nowrap; opacity: 0.85; }
+.gm-banner { margin: 6px 14px 0; }
 
 .gm-workbench { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .gm-pane-left { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-.gm-nav-list { gap: 0; }
-.gm-nav-repo, .gm-repo-card {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  overflow: visible;
-}
-.gm-nav-repo { border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.gm-pane-left-scroll { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 5px 9px 9px 12px; scrollbar-gutter: stable; }
+.gm-nav-list { display: flex; flex-direction: column; gap: 0; }
+.gm-nav-repo, .gm-repo-card { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.gm-nav-repo { border-bottom: 1px solid color-mix(in srgb, var(--gm-line) 72%, transparent); }
 .gm-nav-repo:last-child { border-bottom-color: transparent; }
-.gm-nav-repo.gm-repo-expanded { border-color: var(--dsw-alias-border-l1); }
 .gm-nav-repo .gm-repo-head, .gm-nav-head {
   position: relative;
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
+  gap: 4px;
   width: 100%;
-  min-height: 34px;
-  padding: 4px 4px 4px 2px;
-  gap: 5px;
+  min-height: 30px;
+  padding: 3px 4px 3px 6px;
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: inherit;
+  color: var(--gm-text);
   text-align: left;
   cursor: pointer;
 }
-.gm-nav-repo .gm-repo-head:hover, .gm-nav-repo.gm-repo-expanded .gm-repo-head { background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); }
-.gm-nav-active .gm-nav-head { box-shadow: none; }
-.gm-nav-active .gm-nav-head::before {
-  content: '';
-  position: absolute;
-  left: -1px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--dsw-alias-brand-primary);
-}
-.gm-nav-chevron-hit { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 16px; height: 22px; }
-.gm-nav-head .gm-chevron { width: 13px; height: 13px; opacity: 0.7; }
-.gm-nav-head .gm-repo-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-primary); font-size: 12px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-.gm-nav-head .gm-branch { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; gap: 3px; padding: 0; border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; }
-.gm-nav-head .gm-branch svg { width: 11px; height: 11px; opacity: 0.7; }
+.gm-nav-repo .gm-repo-head:hover, .gm-nav-repo.gm-repo-expanded .gm-repo-head { background: color-mix(in srgb, var(--gm-text) 4%, transparent); }
+.gm-nav-head .gm-chevron { width: 12px; height: 12px; flex: none; opacity: 0.62; }
+.gm-nav-head .gm-repo-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--gm-text); font-size: 12px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-head .gm-branch { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--gm-muted); font-size: 9.5px; line-height: 1.4; }
+.gm-nav-head .gm-branch svg { width: 10px; height: 10px; opacity: 0.65; }
 .gm-nav-head .gm-branch-name { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-nav-head .gm-branch-upstream { display: none; }
-.gm-nav-head .gm-chip { padding: 0 5px; border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10px; }
-.gm-nav-meta { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px; margin-left: auto; min-width: 0; overflow: hidden; }
-.gm-nav-total, .gm-nav-clean { min-width: 0; overflow: hidden; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-.gm-nav-chip { display: inline-flex; align-items: center; flex: none; gap: 3px; padding: 0 4px; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.55; white-space: nowrap; }
-.gm-nav-chip-conflict { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent); }
-.gm-nav-chip-selected { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent); }
-.gm-nav-chip svg { width: 11px; height: 11px; flex: none; }
+.gm-nav-head .gm-chip { padding: 0 4px; border: 0; background: transparent; color: var(--gm-muted); font-size: 9px; }
+.gm-nav-head .gm-nav-total { margin-left: auto; flex: none; color: var(--gm-muted); font-size: 9.5px; font-variant-numeric: tabular-nums; line-height: 1.4; opacity: 0.82; }
+.gm-nav-head .gm-nav-clean { margin-left: auto; flex: none; color: var(--gm-muted); font-size: 9px; line-height: 1.4; opacity: 0.62; }
+.gm-nav-head .gm-nav-chip { display: inline-flex; align-items: center; gap: 3px; height: 17px; padding: 0 4px; border: 0; border-radius: 3px; font-size: 9px; line-height: 1; white-space: nowrap; }
+.gm-nav-head .gm-nav-chip-conflict { background: color-mix(in srgb, var(--gm-error) 12%, transparent); color: var(--gm-error); }
+.gm-nav-active .gm-nav-head { background: color-mix(in srgb, var(--gm-brand) 6%, transparent); }
+.gm-nav-active .gm-nav-head::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 1px; background: var(--gm-brand); }
+.gm-nav-repo .gm-repo-head.gm-nav-head { gap: 4px; min-height: 30px; padding: 3px 4px 3px 6px; }
+.gm-nav-body { padding: 1px 0 5px; }
+.gm-nav-body .gm-empty-inline { margin: 2px 0 4px 22px; color: var(--gm-muted); font-size: 10px; }
+.gm-repo-error { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 0; padding: 6px 8px; border-left: 2px solid var(--gm-error); border-radius: 3px; background: color-mix(in srgb, var(--gm-error) 8%, transparent); color: var(--gm-error); font-size: 10.5px; line-height: 1.45; }
 
-.gm-nav-body { display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 0 4px 7px 2px; }
-.gm-nav-body .gm-repo-error { margin: 3px 0 5px; padding: 6px 7px; border-radius: 6px; font-size: 11px; }
-.gm-nav-body .gm-empty-inline { padding: 5px 6px 3px; font-size: 11px; }
-.gm-nav-body .gm-file-group { margin: 0 0 4px; }
-.gm-nav-body .gm-file-group:last-child { margin-bottom: 0; }
-.gm-nav-body .gm-group-head { display: flex; align-items: center; gap: 5px; padding: 5px 4px 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; font-weight: 500; line-height: 1.4; }
-.gm-nav-body .gm-group-title { min-width: 0; overflow-wrap: anywhere; }
-.gm-nav-body .gm-group-count { margin-left: auto; padding: 0 2px; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; font-weight: 400; line-height: 1.45; opacity: 0.78; }
-.gm-nav-body .gm-group-dot { width: 5px; height: 5px; opacity: 0.75; }
-.gm-check { width: 13px; height: 13px; margin: 0; flex: none; accent-color: var(--dsw-alias-brand-primary); cursor: pointer; vertical-align: middle; }
-.gm-check:disabled { cursor: not-allowed; opacity: 0.45; }
-.gm-check:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-.gm-nav-file {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  margin: 0 0 0 9px;
-  padding: 0 2px 0 7px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-}
-.gm-file-wrap { border-bottom: 0; }
-.gm-nav-file:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); }
-.gm-nav-file.gm-file-checked { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, transparent); box-shadow: none; }
-.gm-nav-file.gm-file-selected { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent); box-shadow: none; }
-.gm-nav-file.gm-file-selected::before {
-  content: '';
-  position: absolute;
-  left: 1px;
-  top: 5px;
-  bottom: 5px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--dsw-alias-brand-primary);
-}
-.gm-nav-file .gm-file-main { display: flex; align-items: center; flex: 1 1 auto; gap: 5px; min-width: 0; min-height: 26px; padding: 2px 2px; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; text-align: left; cursor: pointer; }
+.gm-file-group { margin: 3px 0 0; }
+.gm-group-head { display: flex; align-items: center; gap: 4px; min-height: 21px; padding: 2px 4px 1px 6px; color: var(--gm-muted); font-size: 9.5px; font-weight: 500; line-height: 1.4; }
+.gm-group-head .gm-check { flex: none; width: 12px; height: 12px; margin: 0; accent-color: var(--gm-brand); }
+.gm-group-head .gm-group-dot { width: 4px; height: 4px; flex: none; opacity: 0.78; }
+.gm-group-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-group-head .gm-group-count { margin-left: auto; flex: none; color: var(--gm-muted); font-size: 9px; font-variant-numeric: tabular-nums; opacity: 0.72; }
+.gm-file-wrap { position: relative; }
+.gm-file-row.gm-nav-file { position: relative; display: flex; align-items: center; gap: 3px; min-height: 24px; padding: 0 1px 0 9px; border-radius: 4px; }
+.gm-nav-file .gm-check { flex: none; width: 12.5px; height: 12.5px; margin: 0 1px 0 0; accent-color: var(--gm-brand); }
+.gm-nav-file:hover { background: color-mix(in srgb, var(--gm-text) 4%, transparent); }
+.gm-nav-file.gm-file-checked { background: color-mix(in srgb, var(--gm-brand) 7%, transparent); }
+.gm-nav-file.gm-file-selected { background: color-mix(in srgb, var(--gm-brand) 12%, transparent); }
+.gm-nav-file.gm-file-selected::before { content: ''; position: absolute; left: 2px; top: 5px; bottom: 5px; width: 2px; border-radius: 1px; background: var(--gm-brand); }
+.gm-nav-file .gm-file-main { display: flex; align-items: center; flex: 1 1 auto; gap: 4px; min-width: 0; min-height: 24px; padding: 1px 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .gm-nav-file .gm-file-main:hover { background: transparent; }
-.gm-nav-file .gm-file-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11.5px; font-weight: 400; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
-.gm-nav-file .gm-file-dir { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--dsw-alias-label-secondary); font-family: var(--gm-mono); font-size: 10px; line-height: 1.45; opacity: 0.58; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-file .gm-status { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 11px; padding: 0; border: 0; border-radius: 0; background: transparent; font-family: var(--gm-mono); font-size: 9px; font-weight: 600; line-height: 1; letter-spacing: 0; opacity: 0.9; }
+.gm-nav-file .gm-status-added { color: var(--gm-success); }
+.gm-nav-file .gm-status-modified { color: var(--gm-warn); }
+.gm-nav-file .gm-status-deleted, .gm-nav-file .gm-status-conflict { color: var(--gm-error); }
+.gm-nav-file .gm-status-renamed, .gm-nav-file .gm-status-copied { color: var(--gm-brand); }
+.gm-nav-file .gm-status-untracked { color: var(--gm-muted); }
+.gm-nav-file .gm-file-name { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; color: var(--gm-text); font-family: var(--gm-mono); font-size: 11.5px; font-weight: 400; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.gm-nav-file.gm-file-selected .gm-file-name { font-weight: 500; }
+.gm-nav-file .gm-file-dir { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--gm-muted); font-family: var(--gm-mono); font-size: 9.5px; line-height: 1.45; opacity: 0.56; text-overflow: ellipsis; white-space: nowrap; }
 .gm-nav-file .gm-file-old { display: none; }
-.gm-nav-file .gm-status { flex: none; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 9px; line-height: 1.4; letter-spacing: 0.01em; opacity: 0.88; }
-.gm-nav-file .gm-file-action { flex: none; height: 22px; padding: 0 5px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; opacity: 0.72; }
-.gm-nav-file .gm-file-action:hover { border-color: var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); opacity: 1; }
-.gm-nav-file.gm-file-checked .gm-file-name { color: var(--dsw-alias-label-primary); }
+.gm-file-more { position: relative; flex: none; }
+.gm-file-more > summary, .gm-compose-more > summary { list-style: none; }
+.gm-file-more > summary::-webkit-details-marker, .gm-compose-more > summary::-webkit-details-marker { display: none; }
+.gm-more-btn { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 21px; min-width: 21px; padding: 0 4px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--gm-muted); font: inherit; font-size: 10px; line-height: 1; white-space: nowrap; cursor: pointer; user-select: none; }
+.gm-file-more > summary { opacity: 0.4; }
+.gm-nav-file:hover .gm-file-more > summary, .gm-file-more[open] > summary, .gm-file-more > summary:focus-visible { opacity: 0.9; }
+.gm-more-btn:hover { background: color-mix(in srgb, var(--gm-text) 7%, transparent); border-color: var(--gm-line); color: var(--gm-text); }
+.gm-more-menu { position: absolute; z-index: 20; display: flex; flex-direction: column; min-width: 116px; padding: 4px; border: 1px solid var(--gm-line); border-radius: 6px; background: var(--gm-layer1); box-shadow: 0 5px 16px color-mix(in srgb, var(--gm-text) 13%, transparent); }
+.gm-file-more-menu { top: calc(100% + 2px); right: 1px; }
+.gm-compose-more-menu { bottom: calc(100% + 4px); right: 0; }
+.gm-more-item { display: flex; align-items: center; min-height: 25px; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; color: var(--gm-text); font: inherit; font-size: 10.5px; line-height: 1.3; text-align: left; white-space: nowrap; cursor: pointer; }
+.gm-more-item:hover:not(:disabled) { background: color-mix(in srgb, var(--gm-brand) 10%, transparent); }
+.gm-more-item:disabled { opacity: 0.38; cursor: default; }
 
-.gm-detail-pane {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  min-width: 0;
-  padding: 0 0 0 18px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.gm-detail-head {
-  position: sticky;
-  top: calc(45px + var(--gm-top-clear));
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  padding: 6px 2px 0;
-  border-bottom: 1px solid var(--dsw-alias-border-l1);
-  background: var(--dsw-alias-bg-base);
-}
-.gm-detail-title { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; }
-.gm-detail-eyebrow { color: var(--dsw-alias-label-secondary); font-size: 9px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.4; opacity: 0.8; }
-.gm-detail-repo-name { min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.gm-detail-head .gm-branch { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.4; }
-.gm-detail-head .gm-branch svg { width: 11px; height: 11px; opacity: 0.7; }
-.gm-detail-head .gm-branch-upstream { color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; opacity: 0.78; }
-.gm-detail-tabs { display: flex; align-items: center; gap: 12px; margin: 0 0 -1px auto; padding: 0; border: 0; overflow: visible; }
-.gm-detail-tabs .gm-tab { display: inline-flex; align-items: center; gap: 4px; flex: none; margin: 0; padding: 6px 0 5px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11.5px; line-height: 1.4; cursor: pointer; white-space: nowrap; }
-.gm-detail-tabs .gm-tab:hover { color: var(--dsw-alias-label-primary); }
-.gm-detail-tabs .gm-tab-active { border-bottom-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-label-primary); font-weight: 500; }
-.gm-detail-tabs .gm-tab-count { padding: 0 3px; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.5; font-weight: 400; opacity: 0.8; }
-.gm-detail-tabs .gm-tab-active .gm-tab-count { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, transparent); color: var(--dsw-alias-brand-primary); opacity: 1; }
-.gm-detail-body { display: flex; flex-direction: column; min-width: 0; padding-top: 6px; }
-.gm-detail-error { margin: 4px 0; }
-.gm-change-detail { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: calc(100vh - 100px - var(--gm-top-clear)); }
-.gm-diff-area { display: flex; flex-direction: column; flex: 1 1 auto; gap: 4px; min-width: 0; min-height: 170px; }
-.gm-diff-current-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; padding: 4px 2px 3px; }
-.gm-detail-section-label { color: var(--dsw-alias-label-secondary); font-size: 9px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.45; opacity: 0.72; }
-.gm-diff-current-path { min-width: 0; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11.5px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
-.gm-detail-head .gm-file-old { border: 0; padding: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 10px; }
-.gm-source-chip { margin-left: auto; padding: 1px 6px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent); color: var(--dsw-alias-label-secondary); font-size: 9.5px; line-height: 1.5; white-space: nowrap; }
-.gm-detail-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 1 auto; gap: 5px; min-height: 150px; padding: 16px; border: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.55; text-align: center; }
+.gm-detail-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 0 24px 16px; border: 0; border-radius: 0; background: transparent; }
+.gm-detail-head { position: sticky; top: calc(45px + var(--gm-top-clear)); z-index: 6; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; min-height: 37px; padding: 4px 2px 0 0; border-bottom: 1px solid var(--gm-line); background: var(--gm-base); }
+.gm-detail-title { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; padding-bottom: 4px; }
+.gm-detail-repo-name { max-width: 100%; overflow: hidden; color: var(--gm-text); font-size: 12px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.gm-detail-head .gm-branch { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--gm-muted); font-size: 9.5px; line-height: 1.4; white-space: nowrap; }
+.gm-detail-head .gm-branch svg { width: 10px; height: 10px; opacity: 0.65; }
+.gm-detail-head .gm-branch-upstream { color: var(--gm-muted); font-size: 9px; line-height: 1.4; opacity: 0.72; }
+.gm-detail-head .gm-tabs { display: flex; align-items: center; flex: none; flex-wrap: nowrap; gap: 10px; margin: 0 0 0 auto; }
+.gm-detail-head .gm-tab { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 31px; padding: 0 1px; border: 0; border-radius: 0; background: transparent; color: var(--gm-muted); font: inherit; font-size: 10.5px; line-height: 1; white-space: nowrap; cursor: pointer; }
+.gm-detail-head .gm-tab:hover { color: var(--gm-text); }
+.gm-detail-head .gm-tab-active { color: var(--gm-text); font-weight: 600; }
+.gm-detail-head .gm-tab-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 1px 1px 0 0; background: var(--gm-brand); }
+.gm-tab-count { color: var(--gm-muted); font-size: 9px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.gm-detail-body { display: flex; flex-direction: column; min-width: 0; padding-top: 7px; }
+.gm-detail-error { margin-top: 8px; }
+.gm-change-detail { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: calc(100vh - 150px); }
+.gm-diff-area { display: flex; flex-direction: column; flex: 1 1 auto; gap: 5px; min-width: 0; min-height: 0; }
+.gm-diff-current-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; min-width: 0; min-height: 24px; padding: 2px 2px 2px 0; color: var(--gm-muted); font-size: 9.5px; line-height: 1.4; }
+.gm-diff-current-head .gm-detail-section-label { color: var(--gm-muted); font-size: 9px; opacity: 0.85; }
+.gm-diff-current-head .gm-status { flex: none; display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border: 0; border-radius: 3px; font-size: 9px; line-height: 1; }
+.gm-diff-current-head .gm-status-added { background: color-mix(in srgb, var(--gm-success) 12%, transparent); color: var(--gm-success); }
+.gm-diff-current-head .gm-status-modified { background: color-mix(in srgb, var(--gm-warn) 12%, transparent); color: var(--gm-warn); }
+.gm-diff-current-head .gm-status-deleted, .gm-diff-current-head .gm-status-conflict { background: color-mix(in srgb, var(--gm-error) 12%, transparent); color: var(--gm-error); }
+.gm-diff-current-head .gm-status-renamed, .gm-diff-current-head .gm-status-copied { background: color-mix(in srgb, var(--gm-brand) 12%, transparent); color: var(--gm-brand); }
+.gm-diff-current-head .gm-status-untracked { background: color-mix(in srgb, var(--gm-muted) 11%, transparent); color: var(--gm-muted); }
+.gm-diff-current-path { min-width: 0; overflow-wrap: anywhere; color: var(--gm-text); font-family: var(--gm-mono); font-size: 10.5px; font-weight: 500; line-height: 1.5; }
+.gm-diff-current-head .gm-file-old { padding: 0; border: 0; background: transparent; color: var(--gm-muted); font-family: var(--gm-mono); font-size: 9px; line-height: 1.45; opacity: 0.72; }
+.gm-source-chip { margin-left: auto; padding: 1px 5px; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--gm-text) 6%, transparent); color: var(--gm-muted); font-size: 9px; line-height: 1.5; white-space: nowrap; }
+.gm-detail-placeholder { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; min-height: 170px; padding: 28px 12px; border: 0; border-radius: 0; background: transparent; color: var(--gm-muted); font-size: 11px; line-height: 1.55; text-align: center; }
 .gm-detail-placeholder p { margin: 0; }
-.gm-diff-area .gm-diff-panel { overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-base); }
-.gm-diff-area .gm-diff-scroll { max-height: min(52vh, 560px); overflow-x: hidden; overflow-y: auto; outline: none; }
-.gm-diff-area .gm-diff-state, .gm-diff-area .gm-diff-message { border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-base); }
-.gm-diff-caption { padding: 6px 10px; border-bottom: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.45; }
-.gm-diff-notes { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.5; }
+.gm-diff-area .gm-diff-panel { overflow: hidden; border: 1px solid var(--gm-line); border-radius: 5px; background: var(--gm-base); }
+.gm-diff-area .gm-diff-scroll { max-height: min(62vh, 660px); overflow-x: hidden; overflow-y: auto; outline: none; }
+.gm-diff-area .gm-diff-state, .gm-diff-area .gm-diff-message { padding: 12px; color: var(--gm-muted); font-size: 11px; }
+.gm-diff-caption { padding: 5px 9px; border-bottom: 1px solid var(--gm-line); color: var(--gm-muted); font-size: 9.5px; line-height: 1.45; }
+.gm-diff-notes { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-bottom: 1px solid var(--gm-line); background: var(--gm-base); color: var(--gm-muted); font-size: 10.5px; line-height: 1.5; }
+.gm-diff-notes:last-child { border-bottom: 0; }
 .gm-diff-note-line { margin: 0; overflow-wrap: anywhere; }
-.gm-diff { display: block; width: 100%; min-width: 0; padding: 5px 0; color: var(--dsw-alias-label-primary); font-family: var(--gm-mono); font-size: 11.5px; line-height: 1.6; tab-size: 2; }
-.gm-diff-row { display: grid; grid-template-columns: 38px 38px 20px minmax(0, 1fr); align-items: stretch; min-height: 20px; white-space: normal; }
-.gm-diff-ln { display: block; padding: 0 6px 0 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; font-variant-numeric: tabular-nums; line-height: 1.68; text-align: right; user-select: none; opacity: 0.64; }
-.gm-diff-sign { display: block; padding: 0 4px; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.68; text-align: center; user-select: none; white-space: pre; }
-.gm-diff-code { display: block; min-width: 0; padding-right: 14px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
-.gm-diff-add { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent); }
-.gm-diff-add .gm-diff-sign { color: var(--dsw-alias-state-success-primary); }
-.gm-diff-del { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 11%, transparent); }
-.gm-diff-del .gm-diff-sign { color: var(--dsw-alias-state-error-primary); }
-.gm-diff-combined { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 7%, transparent); }
-.gm-diff-combined .gm-diff-sign { color: var(--dsw-alias-state-warn-primary); }
-.gm-diff-hunk { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, transparent); }
+.gm-diff { margin: 0; color: var(--gm-text); font-family: var(--gm-mono); font-size: 11.5px; line-height: 1.65; tab-size: 4; }
+.gm-diff-row { display: grid; grid-template-columns: 38px 38px 20px minmax(0, 1fr); align-items: stretch; min-width: 0; min-height: 19px; white-space: normal; }
+.gm-diff-ln { display: block; padding: 0 6px 0 0; color: var(--gm-muted); font-size: 10px; font-variant-numeric: tabular-nums; line-height: 1.65; text-align: right; user-select: none; opacity: 0.62; }
+.gm-diff-sign { display: block; padding: 0 4px; color: var(--gm-muted); font-size: 10px; line-height: 1.65; text-align: center; user-select: none; white-space: pre; }
+.gm-diff-code { display: block; min-width: 0; padding-right: 14px; color: var(--gm-text); font: inherit; line-height: inherit; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.gm-diff-add { background: color-mix(in srgb, var(--gm-success) 11%, transparent); }
+.gm-diff-add .gm-diff-sign { color: var(--gm-success); }
+.gm-diff-del { background: color-mix(in srgb, var(--gm-error) 11%, transparent); }
+.gm-diff-del .gm-diff-sign { color: var(--gm-error); }
+.gm-diff-combined { background: color-mix(in srgb, var(--gm-warn) 7%, transparent); }
+.gm-diff-combined .gm-diff-sign { color: var(--gm-warn); }
+.gm-diff-hunk { background: color-mix(in srgb, var(--gm-brand) 6%, transparent); }
 .gm-diff-hunk .gm-diff-ln, .gm-diff-hunk .gm-diff-sign, .gm-diff-note .gm-diff-ln, .gm-diff-note .gm-diff-sign { display: none; }
-.gm-diff-hunk .gm-diff-code, .gm-diff-note .gm-diff-code { grid-column: 1 / -1; padding: 2px 10px; color: var(--dsw-alias-label-secondary); font-size: 10.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.gm-diff-meta .gm-diff-code { color: var(--dsw-alias-label-secondary); }
+.gm-diff-hunk .gm-diff-code, .gm-diff-note .gm-diff-code { grid-column: 1 / -1; padding: 1px 9px; color: var(--gm-muted); font-size: 9.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gm-diff-meta .gm-diff-code { color: var(--gm-muted); }
+.gm-diff-note { margin: 0; padding: 5px 9px; border-top: 1px solid var(--gm-line); background: var(--gm-layer1); color: var(--gm-muted); font-size: 10px; line-height: 1.45; }
+.gm-detail-pane .gm-log, .gm-detail-pane .gm-branches-pane { padding-top: 2px; }
 
-.gm-composer {
-  position: sticky;
-  bottom: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 0;
-  padding: 9px 0 4px;
-  border-top: 1px solid var(--dsw-alias-border-l1);
-  background: var(--dsw-alias-bg-base);
-}
-.gm-compose-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; }
-.gm-compose-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.gm-commit-label { color: var(--dsw-alias-label-primary); font-size: 11px; font-weight: 600; letter-spacing: 0.01em; line-height: 1.4; }
-.gm-selected-pill { padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent); color: var(--dsw-alias-brand-primary); font-size: 10px; line-height: 1.45; white-space: nowrap; }
-.gm-generate-cluster { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 8px; min-width: 0; margin-left: auto; }
-.gm-generate-model { max-width: 100%; overflow: hidden; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; opacity: 0.86; }
-.gm-generate-model-off { color: var(--dsw-alias-state-warn-primary); }
-.gm-generate-btn { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 26px; padding: 0 8px; border-radius: 5px; font-size: 10.5px; }
-.gm-generate-note { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.45; opacity: 0.8; overflow-wrap: anywhere; }
-.gm-compose-textarea { min-height: 52px; max-height: 120px; padding: 7px 9px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); font-size: 12px; line-height: 1.5; }
-.gm-generate-status { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.45; overflow-wrap: anywhere; }
-.gm-generate-feedback { display: flex; flex-direction: column; gap: 2px; }
-.gm-generate-error { color: var(--dsw-alias-state-error-primary); }
-.gm-generate-error .gm-generate-status { color: inherit; }
-.gm-generate-diagnostic { margin: 0; color: var(--dsw-alias-label-secondary); font-family: var(--gm-mono); font-size: 9.5px; line-height: 1.5; overflow-wrap: anywhere; opacity: 0.86; }
-.gm-compose-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; }
-.gm-compose-secondary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.gm-compose-actions .gm-btn { height: 28px; padding: 0 9px; border-radius: 5px; font-size: 10.5px; }
-.gm-compose-actions .gm-commit-btn { padding: 0 14px; }
-.gm-commit-hint { flex: 1 1 100%; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; opacity: 0.78; }
-.gm-detail-pane .gm-log-list { max-height: 440px; }
-.gm-detail-pane .gm-log, .gm-detail-pane .gm-branches-pane { padding-top: 4px; }
-.gm-empty-solo { min-height: 180px; }
+.gm-composer, .gm-composer.gm-commit { display: flex; flex: none; flex-direction: column; gap: 4px; min-width: 0; margin-top: 0; padding: 9px 10px 10px 12px; border-top: 1px solid var(--gm-line); background: var(--gm-base); color: var(--gm-text); }
+.gm-compose-head { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.gm-compose-title { display: flex; align-items: center; gap: 4px; flex: none; min-width: 0; }
+.gm-commit-label { color: var(--gm-text); font-size: 11.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+.gm-selected-pill { display: inline-flex; align-items: center; height: 17px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--gm-brand) 12%, transparent); color: var(--gm-brand); font-size: 9px; line-height: 1; white-space: nowrap; }
+.gm-model-control { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.gm-model-select { flex: 0 1 146px; width: 146px; min-width: 82px; height: 23px; padding: 0 4px; border: 1px solid var(--gm-line); border-radius: 4px; background: var(--gm-layer1); color: var(--gm-text); font: inherit; font-size: 9.5px; line-height: 1.3; text-overflow: ellipsis; cursor: pointer; }
+.gm-model-state { display: inline-flex; align-items: center; gap: 3px; flex: none; color: var(--gm-muted); font-size: 9px; line-height: 1; white-space: nowrap; }
+.gm-model-dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--gm-muted); }
+.gm-model-available .gm-model-dot { background: var(--gm-success); }
+.gm-model-available { color: var(--gm-muted); }
+.gm-model-unavailable { color: var(--gm-warn); }
+.gm-model-unavailable .gm-model-dot { background: var(--gm-warn); }
+.gm-model-effective { margin-top: -2px; overflow: hidden; color: var(--gm-muted); font-family: var(--gm-mono); font-size: 8.8px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; opacity: 0.86; }
+.gm-model-note { margin: 0; color: var(--gm-warn); font-size: 9px; line-height: 1.4; }
+.gm-compose-textarea { display: block; width: 100%; min-height: 46px; max-height: 124px; padding: 6px 7px; resize: vertical; border: 1px solid var(--gm-line); border-radius: 5px; background: var(--gm-layer1); color: var(--gm-text); font: inherit; font-size: 11.5px; line-height: 1.45; }
+.gm-compose-textarea::placeholder { color: var(--gm-muted); opacity: 0.68; }
+.gm-compose-textarea:focus { outline: 2px solid color-mix(in srgb, var(--gm-brand) 64%, transparent); outline-offset: -1px; border-color: var(--gm-brand); }
+.gm-compose-textarea:disabled { opacity: 0.62; }
+.gm-generate-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.gm-generate-scope { display: inline-flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 22px; padding: 0 6px; overflow: hidden; border-radius: 4px; font-size: 9.5px; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.gm-scope-selected { background: color-mix(in srgb, var(--gm-brand) 9%, transparent); color: var(--gm-brand); }
+.gm-scope-current { background: color-mix(in srgb, var(--gm-warn) 11%, transparent); color: var(--gm-warn); font-weight: 600; }
+.gm-scope-none { background: color-mix(in srgb, var(--gm-muted) 8%, transparent); color: var(--gm-muted); }
+.gm-generate-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--gm-brand) 46%, var(--gm-line)); border-radius: 4px; background: color-mix(in srgb, var(--gm-brand) 8%, var(--gm-layer1)); color: var(--gm-brand); font-size: 10.5px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.gm-generate-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--gm-brand) 15%, var(--gm-layer1)); border-color: var(--gm-brand); }
+.gm-generate-btn:disabled { opacity: 0.46; cursor: default; }
+.gm-generate-btn .gm-loading-dot { width: 8px; height: 8px; margin: 0; border-width: 1px; }
+.gm-generate-note { margin: 0; color: var(--gm-muted); font-size: 9.2px; line-height: 1.4; }
+.gm-scope-note { margin: -1px 0 0; color: var(--gm-muted); font-size: 9px; line-height: 1.35; }
+.gm-generate-status { margin: 0; color: var(--gm-muted); font-size: 9.3px; line-height: 1.4; }
+.gm-generate-feedback { padding: 4px 6px; border-left: 2px solid var(--gm-error); border-radius: 2px; background: color-mix(in srgb, var(--gm-error) 8%, transparent); }
+.gm-generate-error .gm-generate-status { color: var(--gm-error); }
+.gm-generate-diagnostic { margin: 2px 0 0; color: var(--gm-muted); font-family: var(--gm-mono); font-size: 8.6px; line-height: 1.4; overflow-wrap: anywhere; }
+.gm-compose-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.gm-compose-actions .gm-btn { flex: none; height: 27px; padding: 0 9px; border-radius: 5px; font-size: 10.5px; }
+.gm-compose-actions .gm-commit-btn { flex: 1 1 auto; }
+.gm-compose-actions .gm-commit-btn:disabled { border-color: transparent; background: color-mix(in srgb, var(--gm-muted) 28%, var(--gm-layer1)); color: var(--gm-muted); opacity: 0.72; }
+.gm-compose-actions .gm-push-btn { flex: 0 1 auto; border-color: color-mix(in srgb, var(--gm-brand) 44%, var(--gm-line)); background: color-mix(in srgb, var(--gm-brand) 8%, var(--gm-layer1)); color: var(--gm-brand); font-weight: 500; }
+.gm-compose-actions .gm-push-btn:hover:not(:disabled) { border-color: var(--gm-brand); background: color-mix(in srgb, var(--gm-brand) 15%, var(--gm-layer1)); }
+.gm-compose-actions .gm-push-btn:disabled { border-color: var(--gm-line); background: var(--gm-layer1); color: var(--gm-muted); opacity: 0.5; }
+.gm-compose-more { position: relative; flex: none; }
+.gm-compose-more > summary { height: 27px; min-width: 38px; padding: 0 6px; border: 1px solid transparent; font-size: 9.8px; }
+.gm-compose-more[open] > summary { border-color: var(--gm-line); background: var(--gm-layer2); color: var(--gm-text); }
+.gm-push-box { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--gm-line) 72%, transparent); font-size: 9.3px; line-height: 1.4; }
+.gm-push-target { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.gm-push-label { flex: none; color: var(--gm-muted); font-size: 9px; opacity: 0.86; }
+.gm-push-ref { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--gm-text); font-family: var(--gm-mono); font-size: 9.2px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.gm-push-remote-select { flex: 0 1 128px; min-width: 82px; height: 21px; padding: 0 4px; border: 1px solid var(--gm-line); border-radius: 4px; background: var(--gm-layer1); color: var(--gm-text); font: inherit; font-size: 9.3px; }
+.gm-push-detail { color: var(--gm-muted); overflow-wrap: anywhere; }
+.gm-push-warning { color: var(--gm-warn); }
+.gm-push-status { color: var(--gm-muted); }
+.gm-push-retry { display: flex; flex-direction: column; gap: 3px; padding: 6px 7px; border: 1px solid color-mix(in srgb, var(--gm-warn) 38%, var(--gm-line)); border-left: 2px solid var(--gm-warn); border-radius: 5px; background: color-mix(in srgb, var(--gm-warn) 8%, var(--gm-layer1)); }
+.gm-push-retry-head { display: flex; align-items: flex-start; gap: 4px; }
+.gm-push-retry-title { flex: 1 1 auto; margin: 0; color: var(--gm-text); font-size: 10px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.gm-icon-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--gm-muted); font: inherit; font-size: 12px; line-height: 1; cursor: pointer; }
+.gm-icon-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--gm-text) 7%, transparent); color: var(--gm-text); }
+.gm-push-retry-meta, .gm-push-retry-hint { margin: 0; color: var(--gm-muted); font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
+.gm-push-retry-hint { color: var(--gm-warn); }
+.gm-retry-push-btn { align-self: flex-start; height: 24px; padding: 0 8px; border-color: color-mix(in srgb, var(--gm-warn) 42%, var(--gm-line)); background: color-mix(in srgb, var(--gm-warn) 9%, var(--gm-layer1)); color: var(--gm-warn); font-size: 10px; }
+.gm-retry-push-btn:hover:not(:disabled) { border-color: var(--gm-warn); background: color-mix(in srgb, var(--gm-warn) 15%, var(--gm-layer1)); }
+.gm-commit-hint { flex: none; margin: 0; color: var(--gm-muted); font-size: 9.2px; line-height: 1.4; overflow-wrap: anywhere; }
+.gm-composer textarea, .gm-composer select, .gm-composer summary { font-family: inherit; }
+.gm-page button:focus-visible, .gm-page select:focus-visible, .gm-page input:focus-visible, .gm-page textarea:focus-visible, .gm-page summary:focus-visible, .gm-page [tabindex]:focus-visible { outline: 2px solid var(--gm-brand); outline-offset: 1px; }
 
 @media (min-width: 1040px) {
-  .gm-workbench { display: grid; grid-template-columns: minmax(270px, 315px) minmax(0, 1fr); align-items: start; gap: 0; }
-  .gm-pane-left { position: sticky; top: calc(45px + var(--gm-top-clear)); max-height: calc(100vh - 57px - var(--gm-top-clear)); overflow: auto; padding: 7px 12px 16px 0; border-right: 1px solid var(--dsw-alias-border-l1); scrollbar-gutter: stable; }
-  .gm-detail-pane { min-height: calc(100vh - 60px - var(--gm-top-clear)); }
+  .gm-workbench { display: grid; grid-template-columns: clamp(330px, 27vw, 376px) minmax(0, 1fr); align-items: start; }
+  .gm-pane-left { position: sticky; top: calc(45px + var(--gm-top-clear)); align-self: start; height: calc(100vh - 45px - var(--gm-top-clear) - 12px); max-height: calc(100vh - 45px - var(--gm-top-clear) - 12px); overflow: hidden; border-right: 1px solid var(--gm-line); }
+  .gm-pane-left-scroll { padding: 5px 9px 9px 12px; }
+  .gm-detail-pane { padding: 0 16px 28px 20px; min-height: calc(100vh - 45px - var(--gm-top-clear)); }
+  .gm-detail-head { top: calc(45px + var(--gm-top-clear)); }
+  .gm-change-detail { min-height: calc(100vh - 45px - var(--gm-top-clear) - 56px); }
 }
 @media (max-width: 1039px) {
   .gm-topbar { position: static; }
-  .gm-pane-left { position: static; max-height: none; overflow: visible; padding: 4px 0 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
-  .gm-detail-pane { padding: 10px 0 0; min-height: 0; }
-  .gm-detail-head { top: 0; }
+  .gm-pane-left { position: static; height: auto; max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--gm-line); }
+  .gm-pane-left-scroll { max-height: 42vh; overflow-y: auto; padding: 4px 0 6px 4px; }
+  .gm-composer { padding: 9px 0 10px; }
+  .gm-detail-pane { padding: 10px 0 24px; min-height: calc(100vh - 36px); }
+  .gm-detail-head { position: sticky; top: 0; z-index: 6; }
   .gm-change-detail { min-height: 0; }
-  .gm-diff-area .gm-diff-scroll { max-height: 420px; }
+  .gm-diff-area .gm-diff-scroll { max-height: 430px; }
 }
 @media (max-width: 720px) {
-  .gm-content-workbench { padding-inline: 12px; }
-  .gm-topbar { padding-top: calc(10px + var(--dsh-frame-top-clearance, 0px)); }
+  .gm-topbar { padding: calc(8px + var(--gm-top-clear)) 10px 7px; }
   .gm-topbar-controls { flex-basis: 100%; }
   .gm-topbar-select { flex: 1 1 100%; max-width: none; }
-  .gm-topbar-filter { flex: 1 1 150px; max-width: none; }
+  .gm-topbar-filter { flex: 1 1 180px; max-width: none; }
   .gm-topbar-nav { width: 100%; margin-left: 0; justify-content: flex-start; }
-  .gm-topbar .gm-summary { flex-basis: 100%; margin: 0; }
-  .gm-pane-left { padding: 0 0 6px; }
-  .gm-nav-head { flex-wrap: nowrap; }
-  .gm-nav-file .gm-file-main { flex-wrap: nowrap; }
-  .gm-source-chip { margin-left: 0; white-space: normal; }
-  .gm-detail-pane { padding: 8px 0 0; }
+  .gm-banner { margin: 6px 10px 0; }
+  .gm-pane-left-scroll { padding: 4px 4px 6px 10px; }
+  .gm-composer { padding: 8px 10px 9px; }
+  .gm-compose-head { flex-wrap: wrap; }
+  .gm-model-control { flex: 1 1 180px; justify-content: flex-start; }
+  .gm-model-select { flex: 1 1 140px; width: auto; }
+  .gm-compose-actions .gm-commit-btn, .gm-compose-actions .gm-push-btn { flex: 1 1 auto; }
+  .gm-detail-pane { padding: 8px 10px 20px; }
+  .gm-detail-head { flex-wrap: wrap; gap: 2px 8px; }
+  .gm-detail-head .gm-tabs { margin-left: 0; }
   .gm-diff-area .gm-diff-scroll { max-height: 360px; }
   .gm-diff-row { grid-template-columns: 32px 32px 18px minmax(0, 1fr); }
   .gm-diff { font-size: 11px; }
   .gm-diff-code { padding-right: 8px; }
-  .gm-compose-actions { align-items: stretch; }
-  .gm-compose-secondary { flex: 1 1 100%; }
-  .gm-compose-actions .gm-commit-btn { flex: 1 1 100%; height: 30px; }
-  .gm-generate-btn { height: 28px; }
-  .gm-generate-cluster { justify-content: flex-start; margin-left: 0; }
+  .gm-diff-ln { padding-right: 4px; }
+  .gm-source-chip { margin-left: 0; white-space: normal; }
 }
 `
 

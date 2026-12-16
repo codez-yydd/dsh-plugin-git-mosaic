@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Git Mosaic",
-    "description": "A compact, multi-repository Git workbench inside DSH: browse repositories and per-file diffs in two panes, stage and commit selected changes with checkboxes, and view commit history and read-only branches. Regular Git operations run locally and never send code or diffs to a model; only clicking “Generate commit message” sends the selected files’ paths and diffs to the configured DSH default model."
+    "description": "A compact, multi-repository Git workbench inside DSH: browse repositories and per-file diffs in two panes, choose checked files or the previewed file, commit the selected snapshot directly and push to a confirmed remote, and view commit history and read-only branches. Regular Git operations run locally; only clicking “Generate commit message” sends the selected or current file’s paths and diffs to the chosen DSH model (DSH default by default)."
   }
 }

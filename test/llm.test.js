@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createDshLlmTextGenerator, describeDshDefaultGeneration, normalizeGeneratedMessage, selectShortTaskControls } from '../lib/llm.js'
+import { createDshLlmTextGenerator, describeDshDefaultGeneration, describeDshGenerationCatalog, normalizeGeneratedMessage, selectShortTaskControls } from '../lib/llm.js'
 
 function fakeLlm({
   provider = 'provider-a',
@@ -16,9 +16,13 @@ function fakeLlm({
   stream = undefined,
   modelInfo = undefined,
   reportDiagnostic = undefined,
+  isModelInCatalog = undefined,
+  listModels = undefined,
 } = {}) {
   const calls = { prepare: [], streams: [], config: null, configure: [] }
   const llm = {
+    ...(isModelInCatalog ? { isModelInCatalog } : {}),
+    ...(listModels ? { listModels } : {}),
     listProviders() {
       return providers
     },
@@ -301,4 +305,152 @@ test('commit subject normalization returns a short single line or rejects unusab
   assert.equal(normalizeGeneratedMessage('   '), '')
   assert.equal(normalizeGeneratedMessage('x'.repeat(200), 80), '')
   assert.equal(normalizeGeneratedMessage('a\u0000b'), '')
+})
+
+test('generation catalog prefers the official modelController projection and safely falls back to provider listings', async () => {
+  const secret = 'sk-catalog-secret https://provider.invalid/key'
+  const defaultSelection = { provider: 'provider-a', model: 'model-a', reasoningEffort: 'max' }
+  const llm = { listProviders: () => [{ id: 'provider-a', name: 'Provider A' }], prepareCall: async () => {} }
+  const controller = {
+    async catalog() {
+      return {
+        default: { provider: 'provider-a', model: 'model-a' },
+        groups: [
+          { id: 'provider-a', name: 'Provider A', models: [{ id: 'model-a', name: 'Model A', description: 'safe' }, { id: 'model-b', name: 'Model B\nwith newline' }] },
+          { id: 'provider-b', name: 'Provider\u0000B', models: [{ id: 'model-c', name: '' }] },
+          { id: 'provider-empty', name: 'Empty', models: [] },
+        ],
+        failures: [{ id: 'broken', name: 'Broken', message: secret }],
+      }
+    },
+  }
+  const catalog = await describeDshGenerationCatalog({
+    getLlm: () => llm,
+    getModelController: () => controller,
+    getDefaultModelSelection: () => defaultSelection,
+  })
+  assert.deepEqual(catalog, {
+    default: { available: true, provider: 'provider-a', model: 'model-a' },
+    catalogAvailable: true,
+    providers: [
+      { id: 'provider-a', name: 'Provider A', models: [{ id: 'model-a', name: 'Model A' }, { id: 'model-b', name: 'Model B with newline' }] },
+      { id: 'provider-b', name: 'Provider B', models: [{ id: 'model-c', name: 'model-c' }] },
+    ],
+  })
+  assert.equal(JSON.stringify(catalog).includes(secret), false)
+  assert.equal(JSON.stringify(catalog).includes('https://'), false)
+
+  const fallbackLlm = {
+    listProviders: () => [{ id: 'provider-a', name: 'Provider A' }, { id: 'broken', name: 'Broken' }],
+    async listModels(provider) {
+      if (provider === 'broken') throw new Error(secret)
+      return [{ id: 'model-a', name: 'Model A' }]
+    },
+    prepareCall: async () => {},
+  }
+  const fallback = await describeDshGenerationCatalog({
+    getLlm: () => fallbackLlm,
+    getModelController: () => undefined,
+    getDefaultModelSelection: () => defaultSelection,
+  })
+  assert.equal(fallback.default.available, true)
+  assert.equal(fallback.catalogAvailable, true)
+  assert.deepEqual(fallback.providers, [{ id: 'provider-a', name: 'Provider A', models: [{ id: 'model-a', name: 'Model A' }] }])
+  assert.equal(JSON.stringify(fallback).includes(secret), false)
+
+  const unavailable = await describeDshGenerationCatalog({
+    getLlm: () => ({ listProviders: () => [{ id: 'broken' }], listModels: async () => { throw new Error(secret) } }),
+    getDefaultModelSelection: () => undefined,
+  })
+  assert.deepEqual(unavailable.default, { available: false, provider: null, model: null })
+  assert.equal(unavailable.catalogAvailable, true)
+  assert.deepEqual(unavailable.providers, [])
+})
+
+test('explicit generation-model selection is catalog-validated under timeout/abort, while the default route preserves valid custom IDs', async () => {
+  const explicit = fakeLlm({
+    providers: [{ id: 'provider-a' }, { id: 'provider-b' }],
+    isModelInCatalog: async (provider, model) => provider === 'provider-b' && model === 'model-b',
+    modelInfo: { provider: 'provider-b', id: 'model-b', name: 'Model B', reasoning: { efforts: [{ id: 'off' }, { id: 'low' }] } },
+    chunks: [
+      { type: 'text-delta', text: 'feat: explicit catalog model' },
+      { type: 'finish', reason: { kind: 'stop' } },
+    ],
+  })
+  const explicitResult = await explicit.generator({
+    system: 's', input: 'selected diff only', model: { provider: 'provider-b', model: 'model-b' },
+  })
+  assert.deepEqual(explicitResult, { text: 'feat: explicit catalog model', provider: 'provider-b', model: 'model-b' })
+  assert.deepEqual(explicit.calls.prepare[0].config, { provider: 'provider-b', model: 'model-b' })
+  assert.equal(explicit.calls.options?.length ?? explicit.calls.streams.length, 1)
+  assert.equal(explicit.calls.streams[0].provider, 'provider-b')
+  assert.equal(explicit.calls.streams[0].model, 'model-b')
+  assert.equal(explicit.calls.streams[0].purpose, 'git-mosaic-commit-message')
+  assert.equal(explicit.calls.config.reasoningEffort, 'off')
+  assert.equal(explicit.calls.config.maxTokens, 160)
+
+  const rejected = fakeLlm({
+    providers: [{ id: 'provider-a' }, { id: 'provider-b' }],
+    isModelInCatalog: async () => false,
+  })
+  await assert.rejects(
+    () => rejected.generator({ system: 's', input: 'i', model: { provider: 'provider-b', model: 'not-listed' } }),
+    (error) => error.code === 'LLM_MODEL_UNAVAILABLE' &&
+      error.details?.diagnostic?.category === 'model_unavailable' &&
+      error.details?.diagnostic?.provider === 'provider-b' &&
+      error.details?.diagnostic?.model === 'not-listed' &&
+      !error.message.includes('sk-'),
+  )
+  assert.equal(rejected.calls.prepare.length, 0)
+
+  // A hanging catalog lookup is bounded by the same timer and abort race as generation.
+  let catalogCalled = 0
+  const hanging = fakeLlm({
+    providers: [{ id: 'provider-a' }, { id: 'provider-b' }],
+    isModelInCatalog: () => { catalogCalled += 1; return new Promise(() => {}) },
+  })
+  const bounded = createDshLlmTextGenerator({
+    getLlm: () => hanging.llm,
+    getDefaultModelSelection: () => ({ provider: 'provider-a', model: 'model-a' }),
+    timeoutMs: 40,
+  })
+  const started = Date.now()
+  await assert.rejects(
+    () => bounded({ system: 's', input: 'i', model: { provider: 'provider-b', model: 'model-b' } }),
+    (error) => error.code === 'LLM_TIMEOUT' && error.details?.diagnostic?.category === 'timeout',
+  )
+  assert.ok(Date.now() - started < 1000, 'hanging catalog lookup must settle at the generation timeout')
+  assert.equal(catalogCalled, 1)
+  assert.equal(hanging.calls.prepare.length, 0)
+
+  const aborter = new AbortController()
+  const aborting = createDshLlmTextGenerator({
+    getLlm: () => hanging.llm,
+    getDefaultModelSelection: () => ({ provider: 'provider-a', model: 'model-a' }),
+    timeoutMs: 2000,
+  })
+  const pendingAbort = aborting({ system: 's', input: 'i', model: { provider: 'provider-b', model: 'model-b' }, signal: aborter.signal })
+  setTimeout(() => aborter.abort(), 20)
+  await assert.rejects(() => pendingAbort, (error) => error.code === 'ABORTED')
+  assert.equal(hanging.calls.prepare.length, 0)
+
+  // The default route still allows any legal DSH-configured identifier,
+  // including non-ASCII custom model IDs; diagnostics stay ASCII-safe only as metadata.
+  const customSelection = { provider: 'custom-provider', model: '自定义模型-α' }
+  const custom = fakeLlm({
+    providers: [{ id: 'custom-provider', name: '自定义' }],
+    selection: customSelection,
+    chunks: [
+      { type: 'text-delta', text: 'feat: custom route still works' },
+      { type: 'finish', reason: { kind: 'stop' } },
+    ],
+  })
+  const customResult = await custom.generator({ system: 's', input: 'i' })
+  assert.deepEqual(customResult, { text: 'feat: custom route still works', provider: 'custom-provider', model: '自定义模型-α' })
+  assert.deepEqual(custom.calls.prepare[0].config, customSelection)
+  assert.equal(custom.calls.streams[0].model, customSelection.model)
+  assert.deepEqual(describeDshDefaultGeneration({
+    getLlm: () => custom.llm,
+    getDefaultModelSelection: () => customSelection,
+  }), { available: true, provider: 'custom-provider', model: null })
 })
