@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Git Mosaic",
-    "description": "A local multi-repository Git workbench inside DSH. Open Git workbench from the sidebar to see every repository under the selected registered DSH workspace at once as vertically stacked cards. Each repository keeps an independent commit draft, staging controls, per-file worktree and staged diffs, commit history with a branch graph, selected commit details and diffs, and read-only branch and tag viewing. Git commands run locally through the DSH Host; code and diffs are never sent to external models. The first version does not push, pull, switch branches, create branches, or resolve conflicts automatically."
+    "description": "A compact, multi-repository Git workbench inside DSH: browse repositories and per-file diffs in two panes, stage and commit selected changes with checkboxes, and view commit history and read-only branches. Regular Git operations run locally and never send code or diffs to a model; only clicking “Generate commit message” sends the selected files’ paths and diffs to the configured DSH default model."
   }
 }

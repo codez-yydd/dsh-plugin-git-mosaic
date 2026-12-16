@@ -1,6 +1,6 @@
 # dsh-plugin-git-mosaic
 
-DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.2.1**；`package.json` 保持 `private: true`。
+DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.2.2**；`package.json` 保持 `private: true`。
 
 ![Git Mosaic 双栏工作台](docs/verification-workbench.png)
 
