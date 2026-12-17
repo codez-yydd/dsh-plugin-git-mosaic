@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-git-mosaic",
-  "version": "0.4.1",
+  "version": "0.4.3",
   "description": "Local multi-repository Git workbench for DeepSeek Harness: compact editor layout, selected-snapshot commits and pushes, and explicit official model selection for commit messages.",
   "type": "module",
   "main": "./host.js",

@@ -38,6 +38,15 @@ test('API schema accepts optional generation model, direct commit, pushInfo, gen
   assert.deepEqual(validateRequest({ action: 'retryPush', workspaceId: 'ws', repoId: 'repo', commit: 'b'.repeat(40), push: upstream }).push, upstream)
   assert.throws(() => validateRequest({ action: 'retryPush', workspaceId: 'ws', repoId: 'repo', commit: 'not-an-oid', push: upstream }), /invalid/i)
   assert.throws(() => validateRequest({ action: 'retryPush', workspaceId: 'ws', repoId: 'repo', commit: 'b'.repeat(40), push: { ...remote, force: true } }), /Unexpected field "force"/)
+
+  const undo = { action: 'undoLocalCommit', workspaceId: 'ws', repoId: 'repo', commit: 'b'.repeat(40), confirmation: HEX64 }
+  assert.deepEqual(validateRequest(undo), undo)
+  assert.throws(() => validateRequest({ ...undo, ref: 'refs/heads/main' }), /Unexpected field "ref"/)
+  assert.throws(() => validateRequest({ ...undo, parent: 'c'.repeat(40) }), /Unexpected field "parent"/)
+  assert.throws(() => validateRequest({ ...undo, force: true }), /Unexpected field "force"/)
+  assert.throws(() => validateRequest({ ...undo, commit: 'HEAD~1' }), /invalid/i)
+  assert.throws(() => validateRequest({ ...undo, confirmation: 'short' }), /invalid/i)
+  assert.throws(() => validateRequest({ ...undo, confirmation: 'z'.repeat(64) }), /invalid/i)
 })
 
 test('API dispatch routes direct commit, push, model catalog, optional generation override and retry with only validated fields', async (t) => {
@@ -46,6 +55,7 @@ test('API dispatch routes direct commit, push, model catalog, optional generatio
     async commitSelected(...args) { recorded.push(['commitSelected', args]); return { ok: 'commitSelected' } },
     async commitAndPush(...args) { recorded.push(['commitAndPush', args]); return { ok: 'commitAndPush' } },
     async retryPush(...args) { recorded.push(['retryPush', args]); return { ok: 'retryPush' } },
+    async undoLocalCommit(...args) { recorded.push(['undoLocalCommit', args]); return { ok: 'undoLocalCommit' } },
     async pushInfo(...args) { recorded.push(['pushInfo', args]); return { ok: 'pushInfo' } },
     async generationModels(...args) { recorded.push(['generationModels', args]); return { ok: 'generationModels' } },
     async generateCommitMessage(...args) { recorded.push(['generateCommitMessage', args]); return { ok: 'generateCommitMessage' } },
@@ -69,6 +79,10 @@ test('API dispatch routes direct commit, push, model catalog, optional generatio
   assert.equal(result.status, 200)
   assert.equal(recorded.at(-1)[0], 'retryPush')
   assert.deepEqual(recorded.at(-1)[1].slice(0, 4), ['ws', 'repo', 'b'.repeat(40), { mode: 'remote', remote: 'origin', confirmation: HEX64 }])
+  result = await call({ action: 'undoLocalCommit', workspaceId: 'ws', repoId: 'repo', commit: 'b'.repeat(40), confirmation: HEX64 })
+  assert.equal(result.status, 200)
+  assert.equal(recorded.at(-1)[0], 'undoLocalCommit')
+  assert.deepEqual(recorded.at(-1)[1].slice(0, 4), ['ws', 'repo', 'b'.repeat(40), HEX64])
   result = await call({ action: 'pushInfo', workspaceId: 'ws', repoId: 'repo' })
   assert.equal(result.status, 200)
   assert.equal(recorded.at(-1)[0], 'pushInfo')

@@ -240,14 +240,24 @@ window.__ModuleLoader__.load({
       'error.PUSH_UNAVAILABLE': '当前 HEAD 不在可推送的分支上（可能为分离 HEAD），未执行提交或推送。请先切换到分支。',
       'error.PUSH_TARGET_INVALID': '推送目标无效或已不可用。请刷新推送目标，从 DSH/Git 配置的远端中重新选择。',
       'error.STALE_PUSH_TARGET': '推送目标在你确认后发生了变化（分支、远端或 push URL）。未执行提交或推送；请刷新并重新确认目标。',
-      'error.PUSH_REJECTED': '远端拒绝了推送（可能非快进、受保护分支或远端钩子）。本地提交已保留；请先集成或检查远端，再单独重试推送。',
-      'error.PUSH_AUTH': '推送认证或权限被拒绝。本地提交已保留；请检查 Git 远端凭据或权限，再单独重试推送。',
+      'error.PUSH_NON_FAST_FORWARD': '远端分支有本地尚未包含的新提交（非快进），推送被拒绝。本地提交已保留。',
+      'error.PUSH_PROTECTED_BRANCH': '分支保护或仓库策略拒绝了推送。本地提交已保留。',
+      'error.PUSH_REMOTE_HOOK': '远端 Git 钩子拒绝了推送。本地提交已保留。',
+      'error.PUSH_REMOTE_REJECTED': '远端拒绝了分支更新。本地提交已保留。',
+      'error.PUSH_REJECTED': '远端拒绝了推送。本地提交已保留。',
+      'error.PUSH_AUTH': '推送认证或权限被拒绝。本地提交已保留。',
       'error.PUSH_TIMEOUT': '推送超时。本地提交已保留；检查网络后单独重试推送。',
       'error.PUSH_ABORTED': '推送已取消。本地提交已保留；准备好后单独重试推送。',
       'error.PUSH_TARGET_CHANGED': '本地提交后当前分支或推送目标发生变化。本地提交已保留；请刷新目标后单独重试推送。',
       'error.PUSH_SKIPPED_AFTER_COMMIT_WARNING': '本地提交已创建，但 Git 钩子未正常结束，因此没有自动推送。请先刷新检查提交与钩子，再单独重试推送。',
       'error.PUSH_SKIPPED_INDEX_UNSYNCED': '本地提交已创建，但真实 index 未能同步或确认。未执行推送；请先刷新检查仓库，再单独重试推送。',
-      'error.PUSH_FAILED': '推送失败。本地提交已保留；请检查远端或网络配置后单独重试推送。',
+      'error.PUSH_FAILED': '推送失败。本地提交已保留。',
+      'error.UNDO_NOT_AVAILABLE': '撤销确认已失效：仅对本次明确拒绝的推送所创建的提交有效，且不能重复使用。未修改任何内容；请刷新检查当前仓库状态。',
+      'error.UNDO_STATE_CHANGED': '当前仓库、分支、本地跟踪状态或 HEAD 已不再满足撤销条件，撤销未执行。未修改任何内容；请刷新检查后再决定下一步。',
+      'error.UNDO_BLOCKED_WORKFLOW': '仓库有进行中的合并、变基等 Git 操作，暂时不能撤销。请先在 Git 中完成或终止该操作并刷新；未修改任何内容。',
+      'error.UNDO_BLOCKED_CONFLICTS': '仓库仍有未解决的冲突文件，暂时不能撤销。请先在 Git 中解决冲突并刷新；未修改任何内容。',
+      'error.UNDO_FAILED': 'Git 未确认撤销完成。未进行猜测或强行改动；请刷新检查当前分支状态。',
+      'error.UNDO_UPDATE_REJECTED': 'Git 拒绝或未完成分支更新（可能是引用已变化、权限或仓库引用事务钩子）。未确认撤销完成；请刷新检查当前分支与仓库策略，文件与暂存区未被修改。',
       pushTargetLabel: '推送目标',
       pushChooseRemote: '选择远端并确认推送目标',
       pushRemotePlaceholder: '选择远端…',
@@ -280,6 +290,31 @@ window.__ModuleLoader__.load({
       pushRetryConfirmButton: '确认目标并重试推送',
       pushRetryTargetChanged: '刷新后目标已变化；确认新目标后只重试推送原提交，不会创建新提交。',
       pushRetryTargetUnavailable: '刷新后没有可用的推送目标，无法重试此提交；请检查分支与 Git 远端配置。',
+      'pushRecovery.PUSH_NON_FAST_FORWARD': '先获取并整合远端更改，再用 Git 推送当前分支；不要强推。',
+      'pushRecovery.PUSH_PROTECTED_BRANCH': '查看保护或审阅规则，改用经审阅的分支或合并请求等允许流程；不要绕过保护。',
+      'pushRecovery.PUSH_REMOTE_HOOK': '按远端钩子报告的问题修正或联系远端管理员，再单独重试；不要绕过钩子。',
+      'pushRecovery.PUSH_REMOTE_REJECTED': '检查远端仓库状态与更新策略后再单独重试；不要强推或绕过拒收。',
+      'pushRecovery.PUSH_AUTH': '检查 Git 远端凭据或账号权限后再单独重试；不要绕过鉴权。',
+      'pushRecovery.PUSH_FAILED': '检查远端与网络配置后再单独重试；不要强推。',
+      undoCommit: '撤销本次本地提交…',
+      undoCommitEffect: '将撤销本地提交 {short}：当前分支回到它的父提交，不创建新提交；文件保留，暂存区保持原样。',
+      undoCommitIndexNote: '撤销后可到「已暂存」列表对要排除的文件点「⋯ → 取消暂存」；普通选择性提交可再勾选其余文件后重新提交。',
+      undoConfirmButton: '确认撤销本地提交',
+      undoCancelButton: '取消',
+      undoingCommit: '正在撤销提交…',
+      undoCommitSuccess: '已撤销本地提交 {short}，分支 {branch} 回到 {parentShort}；文件与暂存区保持原样。可在「已暂存」列表取消暂存要排除的文件，或勾选其余文件后重新提交。',
+      undoHistoryEntry: '撤销本地提交…',
+      undoHistoryTitle: '撤销本地提交',
+      undoHistoryCommitEffect: '只移动本地分支：将 {branch} 从本地提交 {short} 回到它的父提交 {parentShort}。这是基于本地跟踪状态的撤销；文件和暂存区保持原样，已有远端历史不受影响，不会执行 fetch 或 push。',
+      'undoHistoryUnavailable.detached': '仅支持已命名的本地分支；当前是分离 HEAD，无法确认分支，请在 Git 中切换到要撤销提交所在的本地分支后刷新。',
+      'undoHistoryUnavailable.unborn': '当前分支尚无提交，没有可撤销的本地 HEAD 提交。',
+      'undoHistoryUnavailable.workflow': '仓库有进行中的合并、变基等 Git 操作，暂时不能撤销。请先在 Git 中完成或终止该操作并刷新。',
+      'undoHistoryUnavailable.conflicts': '仓库仍有未解决的冲突文件，暂时不能撤销。请先在 Git 中解决冲突并刷新。',
+      'undoHistoryUnavailable.no-upstream': '当前分支没有可用的 upstream 配置，无法读取本地跟踪状态。请先在 Git 中配置 upstream 后刷新。',
+      'undoHistoryUnavailable.no-tracking-ref': '找不到可信的本地跟踪引用，无法确认 HEAD 尚未进入跟踪分支。请先在 Git 中获取或更新本地远端跟踪引用后刷新；这里不会自动执行 fetch。',
+      'undoHistoryUnavailable.not-ahead': '当前 HEAD 已在本地跟踪分支中（没有领先的本地提交），因此不提供撤销本地提交。',
+      'undoHistoryUnavailable.not-single-parent': '当前 HEAD 不是单亲提交（例如根提交或合并提交），因此不提供撤销本地提交。',
+      'undoHistoryUnavailable.status-unavailable': '暂时无法读取当前仓库或本地跟踪状态，请刷新后重试。',
       retryingPush: '正在重试推送…',
       pushNeedsRefresh: '请先点击顶部「刷新」检查本地状态，再重试推送。',
       commitHookWarning: '已在 {name} 创建提交 {subject}，但 Git 钩子未正常结束（可能超时或取消）。请先刷新检查提交与钩子。',
@@ -516,14 +551,24 @@ window.__ModuleLoader__.load({
       'error.PUSH_UNAVAILABLE': 'HEAD is not on a pushable branch (possibly detached), so nothing was committed or pushed. Check out a branch first.',
       'error.PUSH_TARGET_INVALID': 'The push target is invalid or unavailable. Refresh the push target and choose a remote from the Git configuration.',
       'error.STALE_PUSH_TARGET': 'The push target changed after you confirmed it (branch, remote or push URL). Nothing was committed or pushed; refresh and confirm the target again.',
-      'error.PUSH_REJECTED': 'The remote rejected the push (for example non-fast-forward, a protected branch, or a remote hook). The local commit was kept; integrate or review the remote, then retry the push separately.',
-      'error.PUSH_AUTH': 'Push authentication or permission was rejected. The local commit was kept; check Git remote credentials or permissions, then retry the push separately.',
+      'error.PUSH_NON_FAST_FORWARD': 'The remote branch has new commits not in the local branch (non-fast-forward), so the push was rejected. The local commit was kept.',
+      'error.PUSH_PROTECTED_BRANCH': 'Branch protection or repository policy rejected the push. The local commit was kept.',
+      'error.PUSH_REMOTE_HOOK': 'A remote Git hook rejected the push. The local commit was kept.',
+      'error.PUSH_REMOTE_REJECTED': 'The remote refused the branch update. The local commit was kept.',
+      'error.PUSH_REJECTED': 'The remote rejected the push. The local commit was kept.',
+      'error.PUSH_AUTH': 'Push authentication or permission was rejected. The local commit was kept.',
       'error.PUSH_TIMEOUT': 'Push timed out. The local commit was kept; check the network and retry the push separately.',
       'error.PUSH_ABORTED': 'Push was cancelled. The local commit was kept; retry the push when ready.',
       'error.PUSH_TARGET_CHANGED': 'The current branch or push target changed after the local commit. The local commit was kept; refresh the target and retry the push separately.',
       'error.PUSH_SKIPPED_AFTER_COMMIT_WARNING': 'The local commit was created, but Git did not exit cleanly while running hooks, so it was not pushed automatically. Refresh and review the commit and hooks, then retry the push separately.',
       'error.PUSH_SKIPPED_INDEX_UNSYNCED': 'The local commit was created, but the real index could not be synchronized or confirmed. The push was not attempted; refresh and inspect the repository first, then retry the push separately.',
-      'error.PUSH_FAILED': 'Push failed. The local commit was kept; check the remote and network configuration, then retry the push separately.',
+      'error.PUSH_FAILED': 'Push failed. The local commit was kept.',
+      'error.UNDO_NOT_AVAILABLE': 'This undo confirmation is no longer available: it applies only to the commit created for this explicit push rejection and cannot be reused. Nothing was changed; refresh and inspect the repository state.',
+      'error.UNDO_STATE_CHANGED': 'The repository, branch, local tracking state or HEAD no longer meets the undo conditions, so undo was not performed. Nothing was changed; refresh and inspect the branch before deciding what to do next.',
+      'error.UNDO_BLOCKED_WORKFLOW': 'Undo is blocked while a merge, rebase or other Git workflow is in progress. Finish or abort it in Git and refresh first; nothing was changed.',
+      'error.UNDO_BLOCKED_CONFLICTS': 'Undo is blocked while unresolved conflicts remain. Resolve the conflicts in Git and refresh first; nothing was changed.',
+      'error.UNDO_FAILED': 'Git did not confirm completion of the undo. Nothing was guessed or forced; refresh and inspect the current branch.',
+      'error.UNDO_UPDATE_REJECTED': 'Git refused or did not complete the branch update (the ref may have changed, or permissions or a reference-transaction hook may have rejected it). The undo could not be confirmed; refresh and inspect the branch and repository policy. Files and the index were not modified.',
       pushTargetLabel: 'Push target',
       pushChooseRemote: 'Choose a remote and confirm the push target',
       pushRemotePlaceholder: 'Choose a remote…',
@@ -556,6 +601,31 @@ window.__ModuleLoader__.load({
       pushRetryConfirmButton: 'Confirm target & retry push',
       pushRetryTargetChanged: 'The target changed after refresh; confirm the new target to retry this original commit only, without creating another commit.',
       pushRetryTargetUnavailable: 'No usable push target is available after refresh. Check the branch and Git remote configuration before retrying this commit.',
+      'pushRecovery.PUSH_NON_FAST_FORWARD': 'Fetch and integrate the remote commits, then push the current branch with Git; do not force-push.',
+      'pushRecovery.PUSH_PROTECTED_BRANCH': 'Review the protection or review policy and use an allowed workflow such as a reviewed branch or merge request; do not bypass protection.',
+      'pushRecovery.PUSH_REMOTE_HOOK': 'Resolve the issue reported by the remote hook or contact the remote administrator, then retry; do not bypass hooks.',
+      'pushRecovery.PUSH_REMOTE_REJECTED': 'Inspect the remote repository state and update policy, then retry; do not force-push or bypass rejection.',
+      'pushRecovery.PUSH_AUTH': 'Check the configured Git remote credentials or account permissions, then retry; do not bypass authentication.',
+      'pushRecovery.PUSH_FAILED': 'Check the remote and network configuration, then retry separately; do not force-push.',
+      undoCommit: 'Undo this local commit…',
+      undoCommitEffect: 'This undoes local commit {short}: the current branch returns to its parent without creating a new commit. Files are kept and the index stays as-is.',
+      undoCommitIndexNote: 'Afterward, unstage files to exclude in the Staged list using “⋯ → Unstage”; for a normal selective commit, select the remaining files and commit again.',
+      undoConfirmButton: 'Confirm undo commit',
+      undoCancelButton: 'Cancel',
+      undoingCommit: 'Undoing commit…',
+      undoCommitSuccess: 'Undid local commit {short}; branch {branch} is back at {parentShort}. Files and the index are preserved. Unstage files to exclude in the Staged list, or select the remaining files to commit again.',
+      undoHistoryEntry: 'Undo local commit…',
+      undoHistoryTitle: 'Undo local commit',
+      undoHistoryCommitEffect: 'This moves only the local branch: {branch} returns from local commit {short} to its parent {parentShort}. This is a local tracking-state undo; files and the index are preserved, existing remote history is unaffected, and no fetch or push is performed.',
+      'undoHistoryUnavailable.detached': 'Only a named local branch is supported; HEAD is detached, so the branch cannot be confirmed. Switch to the local branch containing the commit to undo in Git, then refresh.',
+      'undoHistoryUnavailable.unborn': 'The current branch has no commits yet, so there is no local HEAD commit to undo.',
+      'undoHistoryUnavailable.workflow': 'Undo is unavailable while a merge, rebase or other Git workflow is in progress. Finish or abort it in Git and refresh first.',
+      'undoHistoryUnavailable.conflicts': 'Undo is unavailable while unresolved conflicts remain. Resolve the conflicts in Git and refresh first.',
+      'undoHistoryUnavailable.no-upstream': 'The current branch has no usable upstream configuration, so local tracking state cannot be read. Configure its upstream in Git and refresh.',
+      'undoHistoryUnavailable.no-tracking-ref': 'No trustworthy local tracking reference is available to confirm that HEAD has not entered the tracking branch. Fetch or update the local remote-tracking reference in Git and refresh; this page does not fetch automatically.',
+      'undoHistoryUnavailable.not-ahead': 'HEAD is already contained in the local tracking branch (there are no local commits ahead of it), so undo is not offered.',
+      'undoHistoryUnavailable.not-single-parent': 'HEAD is not a single-parent commit (for example, a root or merge commit), so undo is not offered.',
+      'undoHistoryUnavailable.status-unavailable': 'The repository or local tracking state could not be read right now. Refresh and try again.',
       retryingPush: 'Retrying push…',
       pushNeedsRefresh: 'Click Refresh at the top to inspect the local state first, then retry the push.',
       commitHookWarning: 'Created commit {subject} in {name}, but Git did not exit cleanly while running hooks (it may have timed out or been cancelled). Refresh and inspect the commit and hooks first.',
@@ -1142,6 +1212,60 @@ window.__ModuleLoader__.load({
       }
     }
 
+    const UNDO_ELIGIBLE_PUSH_CODES = new Set([
+      'PUSH_NON_FAST_FORWARD', 'PUSH_PROTECTED_BRANCH', 'PUSH_REMOTE_HOOK', 'PUSH_REMOTE_REJECTED',
+    ])
+
+    function normalizeUndo(value, expectedCommit, code = undefined) {
+      if (!value || typeof value !== 'object') return null
+      if (code !== undefined && !UNDO_ELIGIBLE_PUSH_CODES.has(code)) return null
+      if (typeof value.confirmation !== 'string' || !/^[0-9a-f]{64}$/.test(value.confirmation)) return null
+      if (typeof value.commit !== 'string' || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(value.commit)) return null
+      if (value.commit !== expectedCommit) return null
+      return {
+        confirmation: value.confirmation,
+        commit: value.commit,
+        shortOid: value.commit.slice(0, 7),
+        parentShortOid: typeof value.parentShortOid === 'string' && /^[0-9a-f]{7,64}$/.test(value.parentShortOid) ? value.parentShortOid : '',
+        branchName: typeof value.branchName === 'string' ? value.branchName.slice(0, 200) : '',
+      }
+    }
+
+    function UndoCommitControl({ t, undo, busy, busyAction, onUndo, label, effect, note }) {
+      const [armedToken, setArmedToken] = useState(null)
+      if (!undo) return null
+      const armed = armedToken === undo.confirmation
+      if (!armed) {
+        return h('div', { className: 'gm-undo-box' },
+          h('button', {
+            type: 'button', className: 'gm-btn gm-btn-sm gm-undo-start-btn', disabled: Boolean(busy),
+            onClick: () => setArmedToken(undo.confirmation),
+          }, label || t('undoCommit')),
+        )
+      }
+      return h('div', { className: 'gm-undo-confirm', role: 'group', 'aria-label': label || t('undoCommit') },
+        h('p', { className: 'gm-undo-effect' }, effect),
+        h('p', { className: 'gm-undo-note' }, note || t('undoCommitIndexNote')),
+        h('div', { className: 'gm-undo-actions' },
+          h('button', {
+            type: 'button', className: 'gm-btn gm-btn-sm gm-undo-confirm-btn', disabled: Boolean(busy),
+            onClick: () => onUndo(undo),
+          }, busyAction === 'undoLocalCommit' ? t('undoingCommit') : t('undoConfirmButton')),
+          h('button', {
+            type: 'button', className: 'gm-btn gm-btn-sm gm-undo-cancel-btn', disabled: Boolean(busy),
+            onClick: () => setArmedToken(null),
+          }, t('undoCancelButton')),
+        ),
+      )
+    }
+
+    function pushRecoveryText(t, code) {
+      if (!code) return null
+      const key = 'pushRecovery.' + code
+      const text = t(key)
+      return text && text !== key ? text : null
+    }
+
     function pushAheadText(t, info, target, statusOnly = false) {
       const remote = target.remote
       const branch = target.remoteBranch || target.branchName || ''
@@ -1350,7 +1474,7 @@ window.__ModuleLoader__.load({
         generationCatalog, generationMeta, selectedModel, modelReset, onModelChange,
         onDraftChange, onGenerate, onStageSelected, onStageAll, onUnstageAll,
         onCommit, onCommitAndPush, pushState, pushRemote, onPushRemoteChange,
-        pushPending, onRetryPush, onDismissPushPending, rootRef,
+        pushPending, onRetryPush, onDismissPushPending, onUndoLocalCommit, rootRef,
       } = props
       const selectedEntries = selected
         .map((ref) => status.entries.find((entry) => entry.kind === ref.group && entry.key === ref.key))
@@ -1502,7 +1626,9 @@ window.__ModuleLoader__.load({
             ? t('pushRetryTargetUnavailable')
             : waitingTarget || pushRefreshing
               ? t('pushLoading')
-              : confirmChanged ? t('pushRetryTargetChanged') : t('pushRetryHint')
+              : confirmChanged
+                ? t('pushRetryTargetChanged')
+                : pushRecoveryText(t, pushPending.code) || t('pushRetryHint')
         const retryLabel = busyAction === 'retryPush'
           ? t('retryingPush')
           : confirmChanged ? t('pushRetryConfirmButton') : t('pushRetryButton')
@@ -1523,6 +1649,13 @@ window.__ModuleLoader__.load({
             type: 'button', className: 'gm-btn gm-btn-sm gm-push-btn gm-retry-push-btn',
             disabled: Boolean(busy || retryWaiting || !retry || !retry.ready), onClick: onRetryPush,
           }, retryLabel),
+          pushPending.undo
+            ? h(UndoCommitControl, {
+              t, undo: pushPending.undo, busy, busyAction,
+              onUndo: onUndoLocalCommit,
+              effect: t('undoCommitEffect', { short: pushPending.undo.shortOid || short }),
+            })
+            : null,
         )
       }
 
@@ -1698,7 +1831,7 @@ window.__ModuleLoader__.load({
     function WorkbenchDetail(props) {
       const {
         repo, activeTab, t, diffSel, diffStates, logState, logSelected, branchState,
-        detailRef, actionError, composer,
+        detailRef, actionError, composer, onUndoLocalCommit, undoBusy, undoBusyAction,
         onTabChange, onRefreshLog, onSelectCommit, onSelectCommitFile, onRefreshBranches, onRetryRepo,
       } = props
       const status = repo.status
@@ -1714,7 +1847,7 @@ window.__ModuleLoader__.load({
         )
       } else if (status) {
         if (activeTab === 'log') {
-          body = h(LogTab, { repo, t, logState, selected: logSelected, onRefreshLog, onSelectCommit, onSelectCommitFile })
+          body = h(LogTab, { repo, t, logState, selected: logSelected, onRefreshLog, onSelectCommit, onSelectCommitFile, onUndoLocalCommit, undoBusy, undoBusyAction })
         } else if (activeTab === 'branches') {
           body = h(BranchesTab, { repo, t, branchState, onRefreshBranches })
         } else {
@@ -1762,7 +1895,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'gm-pane-hint' }, t('logSelectHint'))
     }
 
-    function LogTab({ repo, t, logState, selected, onRefreshLog, onSelectCommit, onSelectCommitFile }) {
+    function LogTab({ repo, t, logState, selected, onRefreshLog, onSelectCommit, onSelectCommitFile, onUndoLocalCommit, undoBusy, undoBusyAction }) {
       const data = logState && logState.data
       const commits = data ? data.commits : []
       const graph = useMemo(() => computeGraph(commits), [commits])
@@ -1797,6 +1930,13 @@ window.__ModuleLoader__.load({
         const commit = selected.detail.commit
         const files = selected.detail.files || []
         const body = commit.message.slice(commit.subject.length).trim()
+        const rawHeadUndo = data && data.headUndo && headOid && selected.commit === headOid ? data.headUndo : null
+        const historyUndo = rawHeadUndo && rawHeadUndo.eligible === true && rawHeadUndo.commit === headOid
+          ? normalizeUndo(rawHeadUndo, headOid)
+          : null
+        const historyUndoUnavailable = rawHeadUndo && !historyUndo
+          ? (rawHeadUndo.reason || 'status-unavailable')
+          : null
         detail = h('div', { className: 'gm-commit-detail' },
           h('h4', { className: 'gm-detail-subject' }, commit.subject),
           commit.parents.length > 1 ? h('p', { className: 'gm-detail-note' }, t('logMergeNote')) : null,
@@ -1807,6 +1947,26 @@ window.__ModuleLoader__.load({
             h('span', null, t('logParents') + ': ' + (commit.parents.length ? commit.parents.map((oid) => oid.slice(0, 7)).join(' ') : '—')),
           ),
           body ? h('pre', { className: 'gm-commit-message' }, body) : null,
+          historyUndo
+            ? h('div', { className: 'gm-history-undo' },
+              h('div', { className: 'gm-history-undo-title' }, t('undoHistoryTitle')),
+              h(UndoCommitControl, {
+                t, undo: historyUndo, busy: Boolean(undoBusy), busyAction: undoBusyAction, onUndo: onUndoLocalCommit,
+                label: t('undoHistoryEntry'),
+                effect: t('undoHistoryCommitEffect', {
+                  short: historyUndo.shortOid,
+                  branch: historyUndo.branchName || '?',
+                  parentShort: historyUndo.parentShortOid || '?',
+                }),
+                note: t('undoCommitIndexNote'),
+              }),
+            )
+            : historyUndoUnavailable
+              ? h('div', { className: 'gm-history-undo gm-undo-unavailable', role: 'status' },
+                h('div', { className: 'gm-history-undo-title' }, t('undoHistoryTitle')),
+                h('p', { className: 'gm-undo-unavailable-text' }, t('undoHistoryUnavailable.' + historyUndoUnavailable)),
+              )
+              : null,
           h('h5', { className: 'gm-detail-heading' }, t('logChangedFiles') + ' · ' + files.length),
           files.length === 0 ? h('div', { className: 'gm-empty-inline' }, t('logNoFiles')) : h('div', { className: 'gm-commit-files' },
             files.map((file) => {
@@ -2618,6 +2778,7 @@ window.__ModuleLoader__.load({
 
       function handleToggleEntry(repo, group, entry) {
         if (!repo.status || group === 'conflict' || busyRef.current.has(repo.id)) return
+        setActiveRepoId(repo.id)
         const current = effectiveSelection(repo, selectionRef.current[repo.id])
         const id = selectionId(group, entry.key)
         const already = current.some((ref) => selectionId(ref.group, ref.key) === id)
@@ -2639,6 +2800,7 @@ window.__ModuleLoader__.load({
         if (!repo.status || kind === 'conflict' || busyRef.current.has(repo.id)) return
         const groupEntries = repo.status.entries.filter((entry) => entry.kind === kind)
         if (groupEntries.length === 0) return
+        setActiveRepoId(repo.id)
         const current = effectiveSelection(repo, selectionRef.current[repo.id])
         const currentIds = new Set(current.map((ref) => selectionId(ref.group, ref.key)))
         const allSelected = groupEntries.every((entry) => currentIds.has(selectionId(kind, entry.key)))
@@ -2836,6 +2998,7 @@ window.__ModuleLoader__.load({
             aheadKnown: push.aheadKnown === true,
             existingAhead: push.existingAhead ?? null,
             aheadCommits: push.aheadCommits || [],
+            undo: normalizeUndo(push.undo, committed.oid, push.code),
           },
         }))
       }
@@ -2963,6 +3126,7 @@ window.__ModuleLoader__.load({
               aheadKnown: push.aheadKnown === true,
               existingAhead: push.existingAhead ?? pending.existingAhead,
               aheadCommits: push.aheadCommits || pending.aheadCommits,
+              undo: normalizeUndo(push.undo, pending.commit, push.code),
             }
             setPushPendingByRepo((previous) => ({ ...previous, [target.id]: updated }))
             setNotice({
@@ -2971,6 +3135,58 @@ window.__ModuleLoader__.load({
             })
           }
         })
+      }
+
+      async function handleUndoLocalCommit(repo, undo) {
+        const workspaceId = selectedWorkspaceRef.current
+        if (!workspaceId || !undo || typeof undo !== 'object' || busyRef.current.has(repo.id)) return
+        if (typeof undo.commit !== 'string' || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(undo.commit) ||
+            typeof undo.confirmation !== 'string' || !/^[0-9a-f]{64}$/.test(undo.confirmation)) return
+        const pending = pushPendingByRepo[repo.id]
+        const headUndo = logByRepo[repo.id] && logByRepo[repo.id].data && logByRepo[repo.id].data.headUndo
+        const known = (pending && pending.undo && pending.commit === undo.commit && pending.undo.confirmation === undo.confirmation) ||
+          (headUndo && headUndo.eligible === true && headUndo.commit === undo.commit && headUndo.confirmation === undo.confirmation)
+        if (!known) return
+        busyRef.current.add(repo.id)
+        setRepoBusyState(setBusyRepo, repo.id, 'undoLocalCommit')
+        setActionErrors((previous) => omitKey(previous, repo.id))
+        try {
+          const result = await request({
+            action: 'undoLocalCommit',
+            workspaceId,
+            repoId: repo.id,
+            commit: undo.commit,
+            confirmation: undo.confirmation,
+          })
+          if (selectedWorkspaceRef.current !== workspaceId) return
+          if (!result || !result.undone || result.undone.commit !== undo.commit) {
+            throw new UiError('UNDO_FAILED', 'Git did not confirm the undo result. Refresh and inspect the branch state.')
+          }
+          mutationSeqRef.current += 1
+          setPushPendingByRepo((previous) => omitKey(previous, repo.id))
+          setRepoSelection(repo.id, [])
+          setGenerationByRepo((previous) => omitKey(previous, repo.id))
+          if (result.status) applyResultStatus(repo.id, workspaceId, result)
+          else await loadWorkspace(workspaceId, true, false)
+          clearRepoDerived(repo.id)
+          const branch = result.undone.branchName || undo.branchName || ''
+          const short = undo.shortOid || undo.commit.slice(0, 7)
+          const parentShort = result.undone.parentShortOid || ''
+          if (tabByRepo[repo.id] === 'log') await loadLog(repo.id, true)
+          setNotice({
+            kind: 'success',
+            text: tRef.current('undoCommitSuccess', { short, branch, parentShort }),
+          })
+        } catch (error) {
+          if (error && error.name === 'AbortError') return
+          if (selectedWorkspaceRef.current !== workspaceId) return
+          const failure = error instanceof UiError ? error : new UiError('INTERNAL', error && error.message)
+          setActionErrors((previous) => ({ ...previous, [repo.id]: failure }))
+          setNotice({ kind: 'error', text: errorText(tRef.current, failure) })
+        } finally {
+          busyRef.current.delete(repo.id)
+          setRepoBusyState(setBusyRepo, repo.id, null)
+        }
       }
 
       const activeWorkspace = workspaceItems.find((workspace) => workspace.workspaceId === selectedWorkspaceId)
@@ -3028,6 +3244,9 @@ window.__ModuleLoader__.load({
                 branchState: branchByRepo[activeRepo.id],
                 detailRef,
                 actionError: actionErrors[activeRepo.id] || null,
+                onUndoLocalCommit: (undo) => handleUndoLocalCommit(activeRepo, undo),
+                undoBusy: Boolean(busyRepo[activeRepo.id]),
+                undoBusyAction: busyRepo[activeRepo.id] || null,
                 composer: activeRepo.status
                   ? h(CommitComposer, {
                     key: activeRepo.id,
@@ -3059,6 +3278,7 @@ window.__ModuleLoader__.load({
                     pushPending: pushPendingByRepo[activeRepo.id] || null,
                     onRetryPush: () => handleRetryPush(activeRepo),
                     onDismissPushPending: () => handleDismissPushPending(activeRepo.id),
+                    onUndoLocalCommit: (undo) => handleUndoLocalCommit(activeRepo, undo),
                   })
                   : null,
                 onTabChange: (tab) => handleTabChange(activeRepo, tab),
@@ -4027,6 +4247,21 @@ window.__ModuleLoader__.load({
 .gm-push-retry-hint { color: var(--gm-warn); }
 .gm-retry-push-btn { align-self: flex-start; height: 24px; padding: 0 8px; border-color: color-mix(in srgb, var(--gm-warn) 42%, var(--gm-line)); background: color-mix(in srgb, var(--gm-warn) 9%, var(--gm-layer1)); color: var(--gm-warn); font-size: 10px; }
 .gm-retry-push-btn:hover:not(:disabled) { border-color: var(--gm-warn); background: color-mix(in srgb, var(--gm-warn) 15%, var(--gm-layer1)); }
+.gm-undo-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-top: 4px; border-top: 1px dashed color-mix(in srgb, var(--gm-warn) 26%, transparent); }
+.gm-undo-start-btn { height: 24px; padding: 0 8px; border-color: var(--gm-line); background: var(--gm-layer1); color: var(--gm-text); font-size: 10px; }
+.gm-undo-start-btn:hover:not(:disabled) { border-color: var(--gm-brand); color: var(--gm-brand); }
+.gm-undo-confirm { display: flex; flex-direction: column; gap: 4px; padding: 6px 7px; border: 1px solid color-mix(in srgb, var(--gm-brand) 34%, var(--gm-line)); border-radius: 4px; background: var(--gm-layer1); }
+.gm-undo-effect { margin: 0; color: var(--gm-text); font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+.gm-undo-note { margin: 0; color: var(--gm-muted); font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
+.gm-undo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.gm-undo-confirm-btn, .gm-undo-cancel-btn { height: 24px; padding: 0 8px; font-size: 10px; }
+.gm-undo-confirm-btn { border-color: color-mix(in srgb, var(--gm-warn) 42%, var(--gm-line)); background: color-mix(in srgb, var(--gm-warn) 9%, var(--gm-layer1)); color: var(--gm-warn); }
+.gm-undo-confirm-btn:hover:not(:disabled) { border-color: var(--gm-warn); background: color-mix(in srgb, var(--gm-warn) 15%, var(--gm-layer1)); }
+.gm-undo-cancel-btn { background: var(--gm-layer1); color: var(--gm-muted); }
+.gm-history-undo { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 4px; padding: 7px 8px; border: 1px solid color-mix(in srgb, var(--gm-brand) 30%, var(--gm-line)); border-radius: 5px; background: color-mix(in srgb, var(--gm-brand) 5%, var(--gm-layer1)); }
+.gm-history-undo-title { margin: 0; color: var(--gm-text); font-size: 10px; font-weight: 600; line-height: 1.4; }
+.gm-history-undo .gm-undo-box { padding-top: 0; border-top: 0; }
+.gm-undo-unavailable-text { margin: 0; color: var(--gm-muted); font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
 .gm-commit-hint { flex: none; margin: 0; color: var(--gm-muted); font-size: 9.2px; line-height: 1.4; overflow-wrap: anywhere; }
 .gm-composer textarea, .gm-composer select, .gm-composer summary { font-family: inherit; }
 .gm-page button:focus-visible, .gm-page select:focus-visible, .gm-page input:focus-visible, .gm-page textarea:focus-visible, .gm-page summary:focus-visible, .gm-page [tabindex]:focus-visible { outline: 2px solid var(--gm-brand); outline-offset: 1px; }

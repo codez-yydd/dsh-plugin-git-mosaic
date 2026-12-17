@@ -1,6 +1,6 @@
 # dsh-plugin-git-mosaic
 
-DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.4.1**；npm 包名为 `dsh-plugin-git-mosaic`。
+DeepSeek Harness（DSH）内的本机多仓库 Git 工作台。当前为 **0.4.3**；npm 包名为 `dsh-plugin-git-mosaic`。
 
 npm 页面：<https://www.npmjs.com/package/dsh-plugin-git-mosaic>。
 
@@ -13,6 +13,16 @@ npm 页面：<https://www.npmjs.com/package/dsh-plugin-git-mosaic>。
 ![Git Mosaic 0.4.0 深色窄屏工作台预览](docs/verification-narrow.png)
 
 截图来自隔离 DSH `web` profile 与临时**合成**仓库，不含真实业务源码、凭据或真实差异。
+
+## 0.4.3 撤销本地提交
+
+- **入口**：明确被远端拒绝的推送，在失败卡点「撤销本地提交…」；重开插件后，也可在「提交历史」选中当前 HEAD 的提交，在详情点「撤销本地提交…」。撤销只把当前命名本地分支移回父提交，文件和暂存区保持原样，不影响已有远端历史。
+- **撤销后**：到「已暂存」列表对要排除的文件点「⋯ → 取消暂存」，普通选择性提交可再勾选其余文件重新提交。
+
+## 0.4.2 修复
+
+- **勾选即切换仓库提交区**：在多仓库列表中勾选文件或分组会激活对应仓库，右栏提交区显示该仓库自己的选择与草稿；点击文件名才打开差异，不触发 diff 或移动焦点。未预览文件也可手写提交信息后直接提交所选或提交并推送（无需先暂存）；清空选择后仍停留该仓库，另一仓库的草稿与选择不会串用。
+- **推送失败给出明确恢复提示**：按可信 Git 信息区分非快进、分支保护、远端钩子、远端拒收与鉴权/权限失败，失败卡只显示简短原因和一条具体恢复操作，不返回原始输出或远端地址，也不提供强推、绕过保护/钩子或自动 merge/rebase；本地提交始终保留。
 
 ## 0.4.1 布局修订
 
@@ -49,11 +59,11 @@ dsh plugin --profile <profile> add /path/to/dsh-plugin-git-mosaic
 
 打开侧边栏「Git 工作台」：
 
-1. 选择工作区并展开仓库；点击文件查看差异。勾选只改变提交/生成范围，不会打开其他差异。
+1. 选择工作区并展开仓库。勾选文件或分组会切换右栏提交区到该仓库，点击文件名才打开差异。
 2. 在右栏底部提交区（窄屏在差异下方的自然位置）填写提交信息，或点击「生成提交信息」。未勾选时只发送当前预览文件；已勾选时只发送已勾选文件。模型下拉默认「跟随 DSH 默认」，也可选择目录中的显式模型。
 3. 点击「提交所选 (N)」直接提交所选快照；或点击「提交并推送 (N)」提交并推送到确认的 upstream/所选 remote。点击「更多」可使用旧式暂存操作。
-4. 推送失败时查看底部提交区重试提示：普通失败可直接「重试推送」；若目标已变化，点击顶部「刷新」后核对新目标，再点击「确认目标并重试推送」。重试只推原提交，不创建新提交。
-5. 右侧「提交历史」「分支」页签查看只读日志与分支。
+4. 推送失败时查看底部提交区失败卡：非快进先获取并整合远端更改，再用 Git 推送当前分支；原提交 HEAD 未变化时可直接「重试推送」，目标已变化则刷新并确认新目标后重试（只推原提交，不创建新提交）。明确被远端拒绝的推送也可在失败卡点「撤销本地提交…」。
+5. 右侧「提交历史」「分支」页签查看日志与分支；在提交历史选中当前 HEAD 的提交，可在详情点「撤销本地提交…」。
 
 ## 数据发送、Git 与安全边界
 
@@ -62,7 +72,7 @@ dsh plugin --profile <profile> add /path/to/dsh-plugin-git-mosaic
 - **错误安全**：模型不可用、模型下架、超时、截断、限流、额度、认证、provider error、工具调用、空/过长输出都替换为固定错误码/文案；安全诊断只含白名单分类元数据，不包含 provider 原始错误 message、正文、密钥或 URL。生成不自动重试。
 - **本机 Git 加固**：浏览器只传 `workspaceId`、不透明 `repoId`、分组、Host 生成的 key、commit id、消息、选择与受限确认 token；Host 校验已注册工作区、canonical 路径、仓库身份与 linked worktree 契约；子进程无 Shell、全局 `--literal-pathspecs`、`--` 后传字面路径、固定 `--git-dir/--work-tree`、清理继承 Git/diff/editor 环境、只读 `core.fsmonitor=false`、diff `--no-ext-diff --no-textconv`。读取用 `O_NOFOLLOW`/普通文件检查。
 - **推送隔离**：仅配置的 remote 与其单一安全 push URL；显式以 `-c remote.<name>.mirror=false` 执行 `git push --porcelain --no-follow-tags --no-recurse-submodules <remote> <fixedOid>:refs/heads/<branch>`，不支持 force/删除、任意 URL、多 push URL、mirror、`ext::`/`fd::` 或任意命令。提交与推送绑定同一写锁；提交期间目标变更或 hook/index 异常不会继续网络推送。push 输出/URL/秘密不返回浏览器。
-- **连接与限制**：Host 通过 `ctx.connection.fetch.register` 注册认证的 `POST /api/gitMosaic`（缓冲请求体、64 KiB 上限、严格 action 字段白名单）；动作包含 `scan`、`diff`、`stageFile`、`unstageFile`、`stageAll`、`unstageAll`、`stageSelected`、`commit`、`commitSelected`、`pushInfo`、`commitAndPush`、`retryPush`、`generationModels`、`generateCommitMessage`、`log`、`branches`、`commitDetail`、`commitDiff`。Git 读 8 秒/写 30 秒；push 30 秒、输出上限 128 KiB；diff 384 KiB、未跟踪文本 256 KiB、日志 1 MiB；取消/超时/超限终止进程组后再释放并发名额（最多 4）。状态短缓存 750 ms，刷新/写后清理。
+- **连接与限制**：Host 通过 `ctx.connection.fetch.register` 注册认证的 `POST /api/gitMosaic`（缓冲请求体、64 KiB 上限、严格 action 字段白名单）；动作包含 `scan`、`diff`、`stageFile`、`unstageFile`、`stageAll`、`unstageAll`、`stageSelected`、`commit`、`commitSelected`、`pushInfo`、`commitAndPush`、`retryPush`、`undoLocalCommit`、`generationModels`、`generateCommitMessage`、`log`、`branches`、`commitDetail`、`commitDiff`。Git 读 8 秒/写 30 秒；push 30 秒、输出上限 128 KiB；diff 384 KiB、未跟踪文本 256 KiB、日志 1 MiB；取消/超时/超限终止进程组后再释放并发名额（最多 4）。状态短缓存 750 ms，刷新/写后清理。
 
 ## 验证
 
@@ -73,18 +83,18 @@ npm run check
 npm test
 ```
 
-- **自动化**：`npm test` 共 **58 个顶层测试**全部通过（含客户端 locale/CSS/diff 3 个子测试）；`npm run check` 通过。覆盖既有扫描、差异、选择、日志、分支、安全边界，以及新增：`commit-selected.test.js`（混合选择/未暂存/未跟踪/重命名/未出生仓库/真实 index lock/hook 拒绝取消/超时确认/文件变目录等 7 项）、`push.test.js`（临时 bare remote 的 ahead/upstream 选择/mirror 多 URL 拒绝/提交中目标变化/非 fast-forward 单次重试/超时后同 OID 重试/过期重试拒绝/钩子与 index 警告不推送 8 项）、`llm.test.js`（官方目录安全投影/回退/显式校验/慢目录超时取消/默认非 ASCII 自定义模型 7 项）、`generation-catalog.test.js`（官方模型目录接线与不泄漏）、`api-direct-push.test.js`（新 schema 与安全字段白名单）。
+- **自动化**：`npm test` 共 **69 个顶层测试**全部通过（含客户端 locale/CSS/diff 3 个子测试）；`npm run check` 通过。既有扫描、差异、选择、日志、分支、提交/推送安全边界与模型目录/生成测试保持通过；0.4.2 新增两类验证：`test/client-interaction.test.js` 用真实客户端组件与受控 React 钩子/模拟 transport 覆盖跨仓库单选/组选/清空选择激活提交区、无 diff/焦点副作用、跨仓草稿/选择隔离、未预览手写后直提/提交推送 payload，以及 5 类推送失败卡的本地化短原因/恢复提示与重试原提交；`test/push.test.js` 增补临时仓库/远端的真实失败分类（保护分支、GH007 通用远端钩子不误判保护、远端拒收、鉴权），并验证本地提交保留、原 OID 重试与脱敏。0.4.3 新增 `test/undo-local-commit.test.js`（临时仓库验证原子分支移动、工作树/index 字节保留、旧 OID/分支/工作流/引用更新失败拒绝、历史本地跟踪资格与不执行 fetch/push），并扩展 `test/client-interaction.test.js`（失败卡与历史共用确认组件/API、取消不写入、重开插件后仍可从历史撤销本地 HEAD）。
 - **隔离 DSH 真实页面（0.4.0 UI；对应上方旧预览）**：临时 `web` profile + 合成多仓库及临时 bare remote；无头 Chrome 深色/浅色/700px 窄屏验证：0.4.0 当时提交区固定在左栏底部、右栏完整差异、无逐行常驻暂存文字、计数与状态字形紧凑、推进行只显示一次目标、无横向溢出、窄屏点击文件自动滚到提交区且差异同时可见（截图见 `docs/`，标注为 0.4.0 旧预览）。**0.4.1 仅调整提交区位置/滚动与窄屏定位样式**，以 `npm run check`、`npm test` 和 `git diff --check` 验证，未重新生成或验证 UI 截图。路由 stub 记录并验证：仅预览时请求 `selected` 只含当前未暂存文件且按钮可用、未选无预览时禁用并提示；勾选后 `selected` 只含勾选文件、预览文件不混入且检查复选框不换预览；默认请求不含 `model`，切换到第二 provider/model 显式覆盖并持久化，刷新后保留；错误及安全诊断显示且不覆盖草稿；请求中改模型/换预览/改草稿均丢弃旧结果；`gitMosaic.generationModel` 为唯一存储键；注入 503 目录失败时保留显式选项、显示不可用且不调用生成，随后成功刷新目录确认下架才清除选项、回退默认并提示。
 - **真实 Host 写链路（隔离临时仓库）**：实际页面点击完成 beta 的未暂存+未跟踪直选提交，以及 alpha 的「提交并推送」到临时 bare origin；验证新提交只包含所选文件/快照，未选的 staged、混合层、worktree 文件与 untracked 仍在，远端 main 前进且 UI 清空草稿与勾选。路由 stub 验证 `PUSH_TARGET_CHANGED` 后重试禁用直至显式刷新，刷新后展示新 `upstream / release` 目标并要求「确认目标并重试推送」，`retryPush` 请求含原 commit OID 与新 confirmation、无新 `commitAndPush`；普通 `PUSH_REJECTED` 直接用原目标单次重试成功。
 - **真实桌面与模型（合成文件）**：已由 Codex 在真实 DSH Desktop 上独立验证左栏最终布局、完整仓库名、当前文件生成链路、勾选后直选提交/提交并推送按钮启用，以及账号模型 `deepseek-account / deepseek-flash` 生成回填、再恢复默认。验证只使用合成差异，未读真实业务仓库、凭据或恢复码。
 
 ## 当前限制
 
-- 推送不含 force、删除远端引用、任意 URL、多 push URL、mirror、自动新建远端或 push option 透传；仅以已配置 remote 的单一安全 push URL 推送至远端 `refs/heads/*`。不包含 fetch/pull、分支写操作、tag 写操作、cherry-pick/revert/reset/rebase/stash、amend、签名控制、hunk/行级暂存或冲突编辑器。
+- 推送不含 force、删除远端引用、任意 URL、多 push URL、mirror、自动新建远端或 push option 透传；仅以已配置 remote 的单一安全 push URL 推送至远端 `refs/heads/*`。不包含 fetch/pull、分支写操作、tag 写操作、cherry-pick/revert、一般性 reset（仅支持受确认票据约束的本地提交撤销，等价 soft reset 但不改工作区/index）、rebase/stash、amend、签名控制、hunk/行级暂存或冲突编辑器。
 - 推送网络失败保留本地提交，由用户决定重试或放弃；重试不会回滚本地提交。设置 upstream 失败作为单独警告返回，不自动重试；HEAD 被外部移动后旧 commit 的重试会被拒绝（`STALE_HEAD`）。hook/index 同步异常后不自动推送，需刷新后再操作。
 - 只发现直属仓库；嵌套仓库、目录符号链接与非标准 `.git` 文件不处理（真实 linked worktree 除外）；最多 100 个仓库。文件级 diff，不提供并排视图；单次 diff 384 KiB、未跟踪文件 256 KiB、最近 80 个提交、界面单次最多 2000 行；超限有提示。非 UTF-8 路径/文本可能显示不完整；大仓库可能读超时并在该仓库卡片报错。
 - 生成依赖 DSH 已配置且可用的 provider/model、官方目录读取与模型支持的推理档；某些 profile 的目录可能只显示默认或暂不可用，此时会明确提示并保留已保存偏好。不同模型/供应商的实际限流、额度、内容策略与数据处理受其配置约束；Provider 原始错误仅用于安全分类，不入库、不显示、不发送到其他服务。
-- 0.3.0 的辅助任务 UUID `sessionId`、purpose、最低 reasoning 与 160/2048 预算、安全诊断、diff 正确性及隐私过滤作为 0.4.0/0.4.1 基础保留并在上述测试中继续验证。
+- 0.3.0 的辅助任务 UUID `sessionId`、purpose、最低 reasoning 与 160/2048 预算、安全诊断、diff 正确性及隐私过滤作为 0.4.0/0.4.1/0.4.2/0.4.3 基础保留并在上述测试中继续验证。
 - macOS 已实测；Windows 路径/进程组分支未实机验证。
 
 ## 许可证
